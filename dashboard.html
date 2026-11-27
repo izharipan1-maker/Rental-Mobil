@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Saya - DriveNow</title>
+
+    <script>
+        window.addEventListener('pageshow', function () {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            const userRole = localStorage.getItem('userRole');
+
+            if (isLoggedIn !== 'true' || userRole !== 'customer') {
+                if (userRole === 'agent') window.location.replace('dashboard-agen.html');
+                else if (userRole === 'mekanik') window.location.replace('dashboard-mekanik.html');
+                else { localStorage.clear(); window.location.replace('login.html'); }
+            }
+        });
+    </script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366F1;
+            --primary-light: rgba(99, 102, 241, 0.12);
+            --primary-dark: #4F46E5;
+            --bg-dark: #090D16;
+            --bg-card: #111827;
+            --bg-input: #1F2937;
+            --text-light: #F8FAFC;
+            --text-gray: #94A3B8;
+            --border-color: #374151;
+            --shadow-soft: 0 12px 40px -12px rgba(0, 0, 0, 0.6);
+            --radius-lg: 1.25rem;
+            --radius-md: 0.85rem;
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #38BDF8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            letter-spacing: -0.01em;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg-input);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--border-color);
+        }
+
+        nav {
+            background: rgba(17, 24, 39, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text-light);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            letter-spacing: -0.03em;
+        }
+
+        .logo i {
+            color: var(--primary);
+            font-size: 1.6rem;
+            filter: drop-shadow(0 0 8px rgba(99, 102, 241, 0.5));
+        }
+
+        .btn-logout {
+            padding: 0.6rem 1.35rem;
+            border-radius: 50px;
+            background: rgba(239, 68, 68, 0.08);
+            color: #F87171;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border: 1px solid rgba(239, 68, 68, 0.15);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .btn-logout:hover {
+            background: #EF4444;
+            color: white;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        .dashboard-container {
+            max-width: 1280px;
+            margin: 2.5rem auto;
+            padding: 0 2rem;
+        }
+
+        .welcome-box {
+            background: linear-gradient(135deg, #111827 0%, #1F2937 100%);
+            padding: 2.25rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.25rem;
+        }
+
+        .welcome-box h2 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.35rem;
+            color: var(--text-light);
+        }
+
+        .welcome-box p {
+            color: var(--text-gray);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .btn-katalog {
+            padding: 0.8rem 1.5rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-katalog:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+        }
+
+        .summary-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .summary-card {
+            background: var(--bg-card);
+            padding: 1.25rem 1.5rem;
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .summary-info h4 {
+            font-size: 0.75rem;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 700;
+        }
+
+        .summary-info p {
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin-top: 0.25rem;
+        }
+
+        .summary-icon {
+            font-size: 1.6rem;
+            padding: 0.5rem;
+            border-radius: var(--radius-md);
+            background: var(--bg-input);
+        }
+
+        .dashboard-grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 2.5rem;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            letter-spacing: -0.02em;
+            color: var(--text-light);
+        }
+
+        .orders-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .order-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 1.75rem;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: var(--transition);
+        }
+
+        .order-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.5);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            gap: 0.75rem;
+        }
+
+        .car-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text-light);
+        }
+
+        .car-type {
+            font-size: 0.75rem;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-top: 0.25rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .badge-status {
+            padding: 0.4rem 0.9rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status-waiting {
+            background: rgba(245, 158, 11, 0.12);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.25);
+        }
+
+        .status-checking {
+            background: rgba(14, 165, 233, 0.12);
+            color: var(--info);
+            border: 1px solid rgba(14, 165, 233, 0.25);
+        }
+
+        .status-approved {
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+        }
+
+        .status-rejected {
+            background: rgba(239, 68, 68, 0.12);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+        }
+
+        .order-details {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            font-size: 0.9rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-gray);
+            font-weight: 500;
+            gap: 1rem;
+        }
+
+        .detail-row span:last-child {
+            font-weight: 700;
+            color: var(--text-light);
+            text-align: right;
+        }
+
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            width: 100%;
+            padding: 0.85rem;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 800;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-align: center;
+            transition: var(--transition);
+            margin-top: 0.75rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .upload-bukti-box {
+            background: rgba(99, 102, 241, 0.04);
+            border: 1px dashed rgba(99, 102, 241, 0.35);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            margin-top: 1rem;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: block;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-gray);
+            margin-bottom: 0.75rem;
+            transition: var(--transition);
+        }
+
+        .file-input-wrapper:hover {
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .chat-sidebar-wrapper {
+            position: sticky;
+            top: 6.5rem;
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 1.25rem 1.5rem;
+            background: #1F2937;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .chat-header i {
+            color: var(--primary);
+        }
+
+        .chat-header-info h4 {
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .chat-header-info p {
+            font-size: 0.75rem;
+            color: #10B981;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-weight: 600;
+        }
+
+        .chat-header-info p::before {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: #10B981;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #10B981;
+        }
+
+        #konten-chat {
+            height: 360px;
+            padding: 1.25rem;
+            overflow-y: auto;
+            background: #090E17;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .chat-footer {
+            padding: 1rem 1.15rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 0.65rem;
+            background: var(--bg-card);
+            align-items: center;
+        }
+
+        .chat-footer input {
+            flex: 1;
+            padding: 0.8rem 1.2rem;
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            outline: none;
+            font-size: 0.9rem;
+            background: var(--bg-input);
+            color: var(--text-light);
+        }
+
+        .chat-footer input:focus {
+            border-color: var(--primary);
+        }
+
+        #btn-kirim {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            font-size: 1.1rem;
+        }
+
+        #btn-kirim:hover:not(:disabled) {
+            background: var(--primary-dark);
+            transform: scale(1.04);
+        }
+
+        #btn-kirim:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo"><i class="bx bxs-car-battery"></i> DriveNow</a>
+            <button class="btn-logout" onclick="handleLogout()"><i class="bx bx-log-out-circle"></i> Keluar</button>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+
+        <div class="welcome-box">
+            <div>
+                <h2 id="welcome-user">Halo, Selamat Datang</h2>
+                <p>Pantau status dokumen validasi serta kelancaran rental kendaraan Anda secara real-time.</p>
+            </div>
+            <div style="display:flex; gap:0.85rem; flex-wrap:wrap;">
+                <button onclick="eksporDataKeCSV()" class="btn-katalog"
+                    style="background:#10B981; color:#062118; box-shadow: 0 4px 14px rgba(16,185,129,0.3);"><i
+                        class="bx bx-download"></i> Ekspor Riwayat</button>
+                <a href="index.html" class="btn-katalog"><i class="bx bx-compass"></i> Pilih Mobil Lain</a>
+            </div>
+        </div>
+
+        <div class="summary-row">
+            <div class="summary-card" style="border-bottom: 3px solid var(--warning);">
+                <div class="summary-info">
+                    <h4>Sedang Diajukan</h4>
+                    <p id="widget-pending">0</p>
+                </div>
+                <i class="bx bx-time-five summary-icon" style="color:var(--warning);"></i>
+            </div>
+            <div class="summary-card" style="border-bottom: 3px solid var(--info);">
+                <div class="summary-info">
+                    <h4>Siap Dibayar</h4>
+                    <p id="widget-ready">0</p>
+                </div>
+                <i class="bx bx-credit-card-front summary-icon" style="color:var(--info);"></i>
+            </div>
+            <div class="summary-card" style="border-bottom: 3px solid var(--success);">
+                <div class="summary-info">
+                    <h4>Sewa Lunas</h4>
+                    <p id="widget-lunas">0</p>
+                </div>
+                <i class="bx bx-check-shield summary-icon" style="color:var(--success);"></i>
+            </div>
+        </div>
+
+        <div class="dashboard-grid-layout">
+            <div>
+                <h3 class="section-title"><i class="bx bx-layer" style="color:var(--primary);"></i> Aktivitas &amp;
+                    Riwayat
+                    Sewa Aktif</h3>
+                <div class="orders-container" id="riwayat-container">
+                    <p style="text-align: center; color: var(--text-gray); padding: 3rem;">Memuat data riwayat pesanan
+                        sewa...</p>
+                </div>
+            </div>
+
+            <div class="chat-sidebar-wrapper">
+                <div class="chat-header">
+                    <i class="bx bx-support" style="font-size: 1.75rem;"></i>
+                    <div class="chat-header-info">
+                        <h4 id="judul-ruang-chat">Live Agent Support</h4>
+                        <p>Responsif &amp; Online</p>
+                    </div>
+                </div>
+                <div id="konten-chat">
+                    <p style="text-align: center; color: var(--text-gray); margin-top: 7.5rem; font-size: 0.85rem;">
+                        Klik tombol <strong>Hubungi Agen</strong> pada salah satu kartu transaksi untuk membuka obrolan
+                        bantuan.</p>
+                </div>
+                <div class="chat-footer">
+                    <input type="text" id="input-pesan" placeholder="Pilih tiket transaksi untuk chat..." disabled>
+                    <button id="btn-kirim" disabled><i class="bx bxs-send"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabaseInit.js"></script>
+    <script src="js/chat.js"></script>
+    <script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="Mid-client-b4iswfLDiwKXWEzW"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        let dataTransaksiLokal = [];
+        let idUserGlobal = "";
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const { data: { session } } = await supabase.auth.getSession();
+
+            if (!session) { localStorage.clear(); window.location.replace('login.html'); return; }
+
+            const userRole = localStorage.getItem('userRole') || session.user.user_metadata?.role;
+            if (userRole !== 'customer') {
+                if (userRole === 'agent') window.location.replace('dashboard-agen.html');
+                else if (userRole === 'mekanik') window.location.replace('dashboard-mekanik.html');
+                return;
+            }
+
+            idUserGlobal = session.user.id;
+            document.getElementById('welcome-user').innerText = `Halo, ${session.user.email.split('@')[0]}`;
+            fetchRiwayatTransaksi(session.user.id);
+        });
+
+        async function fetchRiwayatTransaksi(userId) {
+            const container = document.getElementById('riwayat-container');
+            try {
+                const { data: transaksi, error } = await supabase
+                    .from('transaksi')
+                    .select(`id, id_penyewa, id_staff, metode_pembayaran, bukti_bayar, id_kendaraan, tanggal_sewa, created_at, lama_sewa, total_bayar, status_sewa, waktu_pickup, waktu_kembali, lokasi_pickup, lokasi_dropoff, kendaraan ( nama_kendaraan, jenis )`)
+                    .eq('id_penyewa', userId)
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+                dataTransaksiLokal = transaksi || [];
+
+                if (!transaksi || transaksi.length === 0) {
+                    container.innerHTML = `<div style="text-align:center; padding: 4rem 2rem; background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border-color);"><i class="bx bx-car" style="font-size: 3.5rem; color: var(--text-gray); margin-bottom: 0.75rem;"></i><p style="font-weight:600; color: var(--text-gray); margin-bottom:1.25rem;">Belum ada aktivitas sewa kendaraan terdaftar.</p><a href="index.html" class="btn-katalog">Mulai Sewa Mobil</a></div>`;
+                    return;
+                }
+
+                let countPending = 0; let countReady = 0; let countLunas = 0;
+                transaksi.forEach(t => {
+                    const st = (t.status_sewa || '').toLowerCase().trim();
+                    if (st === 'pengajuan' || st === 'menunggu verifikasi') countPending++;
+                    if (st === 'diverifikasi agen' || st === 'menunggu verifikasi bukti' || st === 'bukti ditolak') countReady++;
+                    if (st === 'lunas' || st === 'disetujui') countLunas++;
+                });
+                document.getElementById('widget-pending').innerText = countPending;
+                document.getElementById('widget-ready').innerText = countReady;
+                document.getElementById('widget-lunas').innerText = countLunas;
+
+                container.innerHTML = '';
+                transaksi.forEach(item => {
+                    const namaMobil = item.kendaraan ? item.kendaraan.nama_kendaraan : 'Unit Kendaraan';
+                    const jenisMobil = item.kendaraan ? item.kendaraan.jenis : 'General';
+                    const statusText = item.status_sewa ? item.status_sewa.trim() : 'Pengajuan';
+                    const statusLower = statusText.toLowerCase();
+
+                    let statusClass = 'status-waiting'; let labelTeksDinamis = statusText; let cardAksenColor = 'var(--warning)';
+
+                    if (statusLower === 'pengajuan') { statusClass = 'status-waiting'; labelTeksDinamis = 'Menunggu Review Agen'; cardAksenColor = 'var(--warning)'; }
+                    else if (statusLower === 'diverifikasi agen') { statusClass = 'status-checking'; labelTeksDinamis = 'Berkas Disetujui (Siap Bayar)'; cardAksenColor = 'var(--info)'; }
+                    else if (statusLower === 'menunggu verifikasi bukti' || statusLower === 'menunggu konfirmasi') { statusClass = 'status-waiting'; labelTeksDinamis = 'Menunggu Bukti File'; cardAksenColor = 'var(--warning)'; }
+                    else if (statusLower === 'menunggu verifikasi') { statusClass = 'status-checking'; labelTeksDinamis = 'Verifikasi Pembayaran'; cardAksenColor = 'var(--info)'; }
+                    else if (statusLower === 'lunas' || statusLower === 'disetujui') { statusClass = 'status-approved'; labelTeksDinamis = 'Terverifikasi Lunas'; cardAksenColor = 'var(--success)'; }
+                    else if (statusLower === 'ditolak' || statusLower === 'bukti ditolak' || statusLower === 'ktp tidak valid') {
+                        statusClass = 'status-rejected';
+                        labelTeksDinamis = statusLower === 'bukti ditolak' ? 'Bukti Ditolak Agen' : 'Berkas Ditolak';
+                        cardAksenColor = 'var(--danger)';
+                    }
+
+                    const acuanWaktu = item.created_at || item.tanggal_sewa;
+                    const tglTransaksi = acuanWaktu ? new Date(acuanWaktu).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
+                    const waktuPickupTampil = item.waktu_pickup ? new Date(item.waktu_pickup).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Belum Dijadwalkan';
+                    const waktuKembaliTampil = item.waktu_kembali ? new Date(item.waktu_kembali).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Belum Dijadwalkan';
+
+                    const metodeTampil = item.metode_pembayaran ? item.metode_pembayaran.toUpperCase().replace(/_/g, ' ') : '-';
+                    const stringData = encodeURIComponent(JSON.stringify(item));
+
+                    const card = document.createElement('div');
+                    card.className = 'order-card';
+                    card.style.borderLeft = `5px solid ${cardAksenColor}`;
+
+                    card.innerHTML = `
+                        <div class="order-header">
+                            <div>
+                                <h4 class="car-title">${namaMobil}</h4>
+                                <span class="car-type"><i class="bx bx-purchase-tag-alt"></i> ${jenisMobil}</span>
+                            </div>
+                            <span class="badge-status ${statusClass}">${labelTeksDinamis}</span>
+                        </div>
+                        <div class="order-details">
+                            <div class="detail-row"><span>Nota Transaksi</span><span>#TRX-${String(item.id).slice(0, 8)}</span></div>
+                            <div class="detail-row"><span>Tanggal Order</span><span>${tglTransaksi}</span></div>
+                            <div class="detail-row"><span>Titik Ambil (${item.lokasi_pickup || 'Pusat'})</span><span>${waktuPickupTampil}</span></div>
+                            <div class="detail-row"><span>Titik Kembali (${item.lokasi_dropoff || 'Pusat'})</span><span>${waktuKembaliTampil}</span></div>
+                            <div class="detail-row"><span>Durasi Sewa</span><span>${item.lama_sewa} Hari (${item.lama_sewa * 24} Jam)</span></div>
+                            <div class="detail-row"><span>Total Tarif</span><span style="color:#34D399;">Rp ${Number(item.total_bayar).toLocaleString('id-ID')}</span></div>
+                            <div class="detail-row"><span>Metode Bayar</span><span>${metodeTampil}</span></div>
+                        </div>
+
+                        <button class="btn" style="background: rgba(99, 102, 241, 0.12); color: #818CF8;" onclick="bukaChatSpesifikTransaksi('${item.id}', '${item.id_staff || ''}')">
+                            <i class="bx bx-chat"></i> Hubungi Agen (Tiket #${String(item.id).slice(0, 6)})
+                        </button>
+
+                        ${statusLower === 'diverifikasi agen' && !item.metode_pembayaran ? `
+                            <button class="btn btn-primary" onclick="mulaiPembayaran('${stringData}')"><i class="bx bx-credit-card"></i> Bayar Sekarang (Midtrans Cashier)</button>
+                        ` : ''}
+
+                        ${statusLower === 'pengajuan' ? `
+                            <div style="background: rgba(245, 158, 11, 0.05); border: 1px solid rgba(245, 158, 11, 0.2); border-radius: var(--radius-md); padding: 0.9rem; text-align: center; margin-top: 0.85rem;">
+                                <p style="font-size: 0.83rem; color: #F59E0B; font-weight: 600;">
+                                    <i class="bx bx-id-card"></i> Berkas KTP &amp; SIM A sedang direview Agen. Tombol pembayaran otomatis aktif setelah disetujui.
+                                </p>
+                            </div>
+                        ` : ''}
+
+                        ${statusLower === 'menunggu verifikasi bukti' || statusLower === 'bukti ditolak' || (statusLower === 'diverifikasi agen' && item.metode_pembayaran && !item.bukti_bayar) ? `
+                            <div class="upload-bukti-box" style="border-color: ${statusLower === 'bukti ditolak' ? '#EF4444' : 'rgba(99,102,241,0.35)'};">
+                                <label class="file-input-wrapper">
+                                    <i class="bx bx-image-add" style="font-size:1.1rem; vertical-align:middle; margin-right:4px;"></i>
+                                    <span id="file-label-text-${item.id}">Pilih Foto Bukti Transfer</span>
+                                    <input type="file" id="input-bukti-${item.id}" accept="image/*" onchange="document.getElementById('file-label-text-${item.id}').innerText = this.files[0].name">
+                                </label>
+                                <button class="btn btn-primary" style="padding: 0.7rem; font-size: 0.85rem; background:#10B981; color:#062118; margin-top:0;" onclick="uploadBukti('${item.id}')">
+                                    <i class="bx bx-send"></i> Kirim Bukti Pembayaran ke Agen
+                                </button>
+                            </div>
+                        ` : ''}
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (err) {
+                container.innerHTML = `<p style="color:#F87171; text-align:center; padding: 2rem;">${window.formatSupabaseError(err)}</p>`;
+            }
+        }
+
+        function bukaChatSpesifikTransaksi(idTransaksi, idStaffLawan) {
+            document.getElementById('judul-ruang-chat').innerText = `Support #TRX-${String(idTransaksi).slice(0, 8)}`;
+            document.getElementById('input-pesan').disabled = false;
+            document.getElementById('input-pesan').placeholder = "Ketik pesan untuk transaksi ini...";
+            document.getElementById('btn-kirim').disabled = false;
+
+            const defaultAgenSupport = idStaffLawan || "5fb7c713-930b-4f7f-b44c-4c4e8aa7f623";
+            inisialisasiFiturChat(idUserGlobal, defaultAgenSupport, idTransaksi, null);
+        }
+
+        function eksporDataKeCSV() {
+            if (dataTransaksiLokal.length === 0) {
+                Swal.fire({ title: 'Data Kosong', text: 'Tidak ada riwayat transaksi yang bisa diekspor.', icon: 'warning', background: '#111827', color: '#F8FAFC' });
+                return;
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8,ID Transaksi,Tanggal Pembuatan,Mobil,Lama Sewa (Hari),Total Pembayaran,Lokasi Pickup,Waktu Pickup,Status Kontrak\n";
+            dataTransaksiLokal.forEach(t => {
+                const namaCar = t.kendaraan ? t.kendaraan.nama_kendaraan : 'Unit Mobil';
+                const tglBuat = t.tanggal_sewa ? t.tanggal_sewa.split('T')[0] : '-';
+                const pickupTime = t.waktu_pickup ? t.waktu_pickup.replace('T', ' ').substring(0, 16) : '-';
+                csvContent += `"${t.id}","${tglBuat}","${namaCar}",${t.lama_sewa},${t.total_bayar},"${t.lokasi_pickup || 'Kantor'}","${pickupTime}","${t.status_sewa}"\n`;
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const linkUnduh = document.createElement("a");
+            linkUnduh.setAttribute("href", encodedUri);
+            linkUnduh.setAttribute("download", `Riwayat_Transaksi_DriveNow.csv`);
+            document.body.appendChild(linkUnduh);
+            linkUnduh.click();
+            document.body.removeChild(linkUnduh);
+        }
+
+        async function handleLogout() {
+            await supabase.auth.signOut();
+            localStorage.clear();
+            window.location.replace('login.html');
+        }
+
+        async function uploadBukti(transaksiId) {
+            const fileInput = document.getElementById(`input-bukti-${transaksiId}`);
+            const file = fileInput.files[0];
+            if (!file) {
+                Swal.fire({ title: 'File Kosong', text: 'Harap pilih file foto bukti transfer terlebih dahulu.', icon: 'warning', background: '#111827', color: '#F8FAFC' });
+                return;
+            }
+
+            Swal.fire({ title: 'Mengunggah...', text: 'Mengirim foto bukti ke server', background: '#111827', color: '#F8FAFC', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
+
+            try {
+                const fileName = `bukti_${transaksiId}_${Date.now()}.jpg`;
+                const { error: uploadError } = await supabase.storage.from('bukti-bayar').upload(fileName, file);
+                if (uploadError) throw uploadError;
+
+                const { data } = supabase.storage.from('bukti-bayar').getPublicUrl(fileName);
+                const { error: dbError } = await supabase.from('transaksi').update({
+                    bukti_bayar: data.publicUrl,
+                    status_sewa: 'Menunggu Verifikasi'
+                }).eq('id', transaksiId);
+
+                if (dbError) throw dbError;
+                Swal.fire({ title: 'Terkirim!', text: 'Bukti transfer masuk antrean verifikasi Agen.', icon: 'success', background: '#111827', color: '#F8FAFC' }).then(() => location.reload());
+            } catch (err) {
+                Swal.fire({ title: 'Gagal Upload', text: window.formatSupabaseError(err), icon: 'error', background: '#111827', color: '#F8FAFC' });
+            }
+        }
+
+        async function mulaiPembayaran(encodedData) {
+            try {
+                const item = JSON.parse(decodeURIComponent(encodedData));
+                Swal.fire({ title: 'Menghubungkan...', text: 'Membuat token pembayaran Midtrans', background: '#111827', color: '#F8FAFC', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
+
+                const anonKey = supabase.supabaseKey || supabase.options.headers.apikey || '';
+                const response = await fetch('https://spfhxpjirfzgwjmixnbm.supabase.co/functions/v1/smart-processor', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${anonKey}` },
+                    body: JSON.stringify({ orderId: String(item.id), amount: Math.round(Number(item.total_bayar)) })
+                });
+
+                const data = await response.json();
+                Swal.close();
+
+                const snapToken = data.token || (data.data && data.data.token);
+                if (!snapToken) {
+                    Swal.fire({ title: 'Error Gateway', text: 'Gagal membuat token transaksi.', icon: 'error', background: '#111827', color: '#F8FAFC' });
+                    return;
+                }
+
+                snap.pay(snapToken, {
+                    onSuccess: async function (result) {
+                        Swal.fire({ title: 'Sinkronisasi...', text: 'Menyimpan status pembayaran...', background: '#111827', color: '#F8FAFC', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
+                        const jenisPembayaran = result ? result.payment_type : 'Midtrans Gateway';
+
+                        try {
+                            const { error: updateError } = await supabase
+                                .from('transaksi')
+                                .update({ status_sewa: 'Menunggu Verifikasi Bukti', metode_pembayaran: jenisPembayaran })
+                                .eq('id', item.id);
+
+                            if (updateError) throw updateError;
+                            Swal.fire({ title: 'Pembayaran Berhasil!', text: 'Silakan unggah tangkapan layar bukti bayar untuk verifikasi akhir Agen.', icon: 'success', background: '#111827', color: '#F8FAFC' }).then(() => location.reload());
+                        } catch (err) {
+                            Swal.fire({ title: 'Error', text: window.formatSupabaseError(err), icon: 'error', background: '#111827', color: '#F8FAFC' });
+                        }
+                    }
+                });
+            } catch (err) {
+                Swal.close();
+                Swal.fire({ title: 'Error Koneksi', text: window.formatSupabaseError(err), icon: 'error', background: '#111827', color: '#F8FAFC' });
+            }
+        }
+    </script>
+</body>
+
+</html>

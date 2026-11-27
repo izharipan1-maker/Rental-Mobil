@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workshop &amp; Armada - DriveNow Mechanic</title>
+
+    <script>
+        window.addEventListener('pageshow', function () {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            const userRole = localStorage.getItem('userRole');
+            if (isLoggedIn !== 'true' || userRole !== 'mekanik') {
+                window.location.replace('login-staff.html');
+            }
+        });
+    </script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary: #6366F1;
+            --primary-light: rgba(99, 102, 241, 0.12);
+            --primary-dark: #4F46E5;
+            --bg-dark: #090D16;
+            --bg-card: #111827;
+            --bg-input: #1F2937;
+            --text-light: #F8FAFC;
+            --text-gray: #94A3B8;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #38BDF8;
+            --border-color: #374151;
+            --shadow-soft: 0 12px 40px -12px rgba(0, 0, 0, 0.6);
+            --radius-lg: 1.25rem;
+            --radius-md: 0.85rem;
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            display: flex;
+            min-height: 100vh;
+            letter-spacing: -0.01em;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-card);
+            padding: 2.25rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: fixed;
+            height: 100vh;
+            border-right: 1px solid var(--border-color);
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            font-size: 1.35rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            margin-bottom: 2.5rem;
+            color: var(--text-light);
+        }
+
+        .sidebar-brand i {
+            color: var(--primary);
+            filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.6));
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            flex-grow: 1;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.9rem 1.15rem;
+            color: var(--text-gray);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.92rem;
+            border-radius: var(--radius-md);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .sidebar-menu a .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .sidebar-menu a.active,
+        .sidebar-menu a:hover {
+            background: var(--primary-light);
+            color: white;
+        }
+
+        .sidebar-menu a.active i {
+            color: var(--primary);
+        }
+
+        .nav-badge {
+            background: rgba(239, 68, 68, 0.2);
+            color: #FCA5A5;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 50px;
+        }
+
+        .btn-logout {
+            background: rgba(239, 68, 68, 0.08);
+            color: #F87171;
+            border: 1px solid rgba(239, 68, 68, 0.15);
+            padding: 0.85rem;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        .btn-logout:hover {
+            background: #EF4444;
+            color: white;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 2.75rem 3rem;
+            overflow-y: auto;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.25rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .action-header-btns {
+            display: flex;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary-action {
+            background: var(--primary);
+            color: white;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.4rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .btn-primary-action:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-success-action {
+            background: rgba(16, 185, 129, 0.12);
+            color: #34D399;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.4rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .btn-success-action:hover {
+            background: var(--success);
+            color: var(--bg-dark);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2.25rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 1.35rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stat-info h4 {
+            color: var(--text-gray);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 700;
+        }
+
+        .stat-info p {
+            margin-top: 0.35rem;
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: var(--text-light);
+        }
+
+        .stat-icon {
+            font-size: 1.65rem;
+            padding: 0.6rem;
+            border-radius: var(--radius-md);
+            background: var(--bg-input);
+            color: var(--primary);
+        }
+
+        .panel-section {
+            display: none;
+        }
+
+        .panel-section.active {
+            display: block;
+        }
+
+        .section-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            margin-bottom: 2rem;
+        }
+
+        /* MASTER FLEET CARDS */
+        .fleet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .car-manage-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: var(--transition);
+        }
+
+        .car-manage-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(99, 102, 241, 0.45);
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .card-footer {
+            background: rgba(255, 255, 255, 0.015);
+            padding: 1.15rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .select-custom {
+            width: 100%;
+            padding: 0.78rem 1rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background: var(--bg-input);
+            font-size: 0.88rem;
+            font-weight: 600;
+            outline: none;
+            color: var(--text-light);
+            cursor: pointer;
+        }
+
+        .select-custom:focus {
+            border-color: var(--primary);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.15rem;
+        }
+
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.15rem;
+        }
+
+        @media (max-width: 900px) {
+
+            .form-grid,
+            .form-grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            margin-bottom: 0.45rem;
+            font-weight: 700;
+            font-size: 0.78rem;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.78rem 1rem;
+            border: 1px solid var(--border-color);
+            background: var(--bg-input);
+            color: var(--text-light);
+            border-radius: var(--radius-md);
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+        }
+
+        /* FORM MODE PILLS */
+        .form-mode-tabs {
+            display: inline-flex;
+            background: var(--bg-dark);
+            padding: 0.35rem;
+            border-radius: 0.85rem;
+            border: 1px solid var(--border-color);
+            gap: 0.35rem;
+        }
+
+        .mode-pill-btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 0.6rem;
+            background: transparent;
+            color: var(--text-gray);
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .mode-pill-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+        }
+
+        /* CHECKLIST GRID */
+        .checklist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 0.75rem;
+            margin: 0.75rem 0 1.25rem 0;
+        }
+
+        .check-item-box {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 0.8rem 1rem;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.86rem;
+            font-weight: 600;
+        }
+
+        .check-item-box:hover {
+            border-color: var(--primary);
+        }
+
+        .check-item-box input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--success);
+            cursor: pointer;
+        }
+
+        /* FILTER PILLS TABLE */
+        .table-filter-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-chip {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-gray);
+            padding: 0.48rem 1rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-chip.active,
+        .filter-chip:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        /* TABLE & PILLS */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 1rem 1.15rem;
+            font-weight: 700;
+            color: var(--text-gray);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 1rem 1.15rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            font-size: 0.92rem;
+        }
+
+        .status-pill {
+            padding: 0.38rem 0.85rem;
+            border-radius: 50px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .status-pill-success {
+            background: rgba(16, 185, 129, 0.12);
+            color: #34D399;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+        }
+
+        .status-pill-warning {
+            background: rgba(245, 158, 11, 0.12);
+            color: #F59E0B;
+            border: 1px solid rgba(245, 158, 11, 0.25);
+        }
+
+        .status-pill-danger {
+            background: rgba(239, 68, 68, 0.12);
+            color: #F87171;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+        }
+
+        .status-pill-info {
+            background: rgba(14, 165, 233, 0.12);
+            color: #38BDF8;
+            border: 1px solid rgba(14, 165, 233, 0.25);
+        }
+
+        .btn-action-icon {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.25rem;
+            padding: 0.35rem;
+            border-radius: 8px;
+            display: inline-flex;
+            transition: var(--transition);
+        }
+
+        .btn-edit {
+            color: #818CF8;
+        }
+
+        .btn-edit:hover {
+            background: rgba(99, 102, 241, 0.15);
+        }
+
+        .btn-delete {
+            color: #F87171;
+        }
+
+        .btn-delete:hover {
+            background: rgba(239, 68, 68, 0.15);
+        }
+
+        .btn-mini {
+            border: none;
+            padding: 0.48rem 0.95rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .btn-mini-primary {
+            background: rgba(99, 102, 241, 0.16);
+            color: #A5B4FC;
+            border: 1px solid rgba(99, 102, 241, 0.35);
+        }
+
+        .btn-mini-primary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* MODAL MASTER MOBIL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 8, 15, 0.82);
+            backdrop-filter: blur(10px);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            padding: 2.25rem;
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 560px;
+            border: 1px solid var(--border-color);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        /* CHAT LAYOUT */
+        .chat-box-layout {
+            display: flex;
+            height: 560px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            margin-top: 1.25rem;
+        }
+
+        .chat-sidebar-users {
+            width: 300px;
+            border-right: 1px solid var(--border-color);
+            background: #0b0f19;
+            overflow-y: auto;
+            padding: 1.35rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .user-chat-item {
+            width: 100%;
+            text-align: left;
+            padding: 0.95rem 1.1rem;
+            background: rgba(31, 41, 55, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            color: var(--text-gray);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            transition: var(--transition);
+        }
+
+        .user-chat-item:hover {
+            background: rgba(31, 41, 55, 0.85);
+            color: var(--text-light);
+        }
+
+        .user-chat-item.active {
+            background: var(--primary-light);
+            color: white;
+            border-color: rgba(99, 102, 241, 0.5);
+        }
+
+        .chat-main-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #0f1423;
+        }
+
+        #konten-chat {
+            flex: 1;
+            padding: 1.75rem;
+            overflow-y: auto;
+            background: #090c15;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .chat-input-footer {
+            padding: 1.15rem 1.35rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 0.75rem;
+            background: #111827;
+            align-items: center;
+        }
+
+        .chat-input-footer input {
+            flex: 1;
+            padding: 0.85rem 1.2rem;
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            outline: none;
+            background: var(--bg-dark);
+            color: white;
+            font-size: 0.92rem;
+        }
+
+        .chat-input-footer input:focus {
+            border-color: var(--primary);
+        }
+
+        .chat-input-footer button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 1.15rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-input-footer button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #hidden-table-ekspor {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <table id="hidden-table-ekspor">
+        <thead>
+            <tr>
+                <th>ID Mobil</th>
+                <th>Nama Kendaraan</th>
+                <th>Klasifikasi</th>
+                <th>Transmisi</th>
+                <th>Tahun</th>
+                <th>Tarif per Hari</th>
+                <th>Status Kelayakan Master</th>
+            </tr>
+        </thead>
+        <tbody id="tbody-hidden-ekspor"></tbody>
+    </table>
+
+    <div class="sidebar">
+        <div>
+            <div class="sidebar-brand"><i class='bx bxs-wrench'></i> DriveNow Workshop</div>
+            <ul class="sidebar-menu">
+                <li>
+                    <a id="nav-armada" class="active" onclick="switchMechanicPanel('armada', this)">
+                        <span class="nav-left"><i class='bx bxs-car'></i> Master Katalog Mobil</span>
+                    </a>
+                </li>
+                <li>
+                    <a id="nav-bengkel" onclick="switchMechanicPanel('bengkel', this)">
+                        <span class="nav-left"><i class='bx bx-check-shield'></i> Bengkel &amp; Inspeksi</span>
+                        <span class="nav-badge" id="badge-antrean-bengkel">0</span>
+                    </a>
+                </li>
+                <li>
+                    <a id="nav-chat" onclick="switchMechanicPanel('chat', this)">
+                        <span class="nav-left"><i class='bx bx-chat'></i> Chat Koordinasi Agen</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div>
+            <div id="user-display"
+                style="font-size: 0.83rem; color: var(--text-gray); margin-bottom: 1rem; font-weight: 600; display:flex; align-items:center; gap:0.4rem;">
+            </div>
+            <button id="btn-logout" class="btn-logout"><i class='bx bx-log-out-circle'></i> Keluar Aplikasi</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="content-header">
+            <div>
+                <h1 style="font-weight: 800; color: var(--text-light); font-size: 1.95rem;">Workshop &amp; Kontrol
+                    Armada</h1>
+                <p style="margin-top: 0.35rem; color: var(--text-gray); font-size:0.95rem;">Inspeksi teknis kendaraan,
+                    kelayakan jalan, dan koordinasi langsung dengan tim Agen.</p>
+            </div>
+            <div class="action-header-btns">
+                <button id="btn-ekspor-excel" class="btn-success-action" onclick="eksporDataArmada()">
+                    <i class='bx bx-download' style="font-size: 1.15rem;"></i> Ekspor Laporan Kelayakan
+                </button>
+                <button id="btn-buka-modal" class="btn-primary-action">
+                    <i class='bx bx-plus-circle' style="font-size: 1.15rem;"></i> Tambah Master Mobil
+                </button>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card" style="border-bottom: 4px solid var(--primary);">
+                <div class="stat-info">
+                    <h4>Total Unit Fisik</h4>
+                    <p id="stat-total">0</p>
+                </div>
+                <i class='bx bxs-car stat-icon'></i>
+            </div>
+            <div class="stat-card" style="border-bottom: 4px solid #10B981;">
+                <div class="stat-info">
+                    <h4>Unit Siap Jalan</h4>
+                    <p id="stat-ready">0</p>
+                </div>
+                <i class='bx bxs-check-shield stat-icon' style="color: #10B981;"></i>
+            </div>
+            <div class="stat-card" style="border-bottom: 4px solid #38BDF8;">
+                <div class="stat-info">
+                    <h4>Unit Pengecekan</h4>
+                    <p id="stat-checking">0</p>
+                </div>
+                <i class='bx bx-search-alt stat-icon' style="color: #38BDF8;"></i>
+            </div>
+            <div class="stat-card" style="border-bottom: 4px solid #EF4444;">
+                <div class="stat-info">
+                    <h4>Unit Perbaikan</h4>
+                    <p id="stat-repair">0</p>
+                </div>
+                <i class='bx bxs-wrench stat-icon' style="color: #EF4444;"></i>
+            </div>
+        </div>
+
+        <!-- PANEL 1: MASTER KATALOG MOBIL -->
+        <div id="panel-armada" class="panel-section active">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; gap: 1rem; flex-wrap: wrap;">
+                <h3 style="color: var(--text-light); font-weight: 800; font-size:1.25rem;">
+                    <i class='bx bx-grid-alt' style="color:var(--primary); margin-right: 0.25rem;"></i> Katalog Master
+                    Hub
+                </h3>
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <label
+                        style="font-size: 0.78rem; font-weight: 700; color: var(--text-gray); text-transform: uppercase;">Filter
+                        Status:</label>
+                    <select id="filter-kelayakan" onchange="fetchArmada()" class="select-custom"
+                        style="max-width: 220px; padding: 0.5rem 1rem;">
+                        <option value="semua">Semua Master Hub</option>
+                        <option value="Pengecekan">Status: Pengecekan</option>
+                        <option value="Layak Jalan">Status: Layak Jalan</option>
+                        <option value="Perbaikan">Status: Perbaikan</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="fleet-grid" id="fleet-container">
+                <p style="color: var(--text-gray);">Memuat database workshop DriveNow...</p>
+            </div>
+        </div>
+
+        <!-- PANEL 2: BENGKEL & INSPEKSI UNIT (1 FORM TERPADU + 1 TABEL) -->
+        <div id="panel-bengkel" class="panel-section">
+            <!-- FORM TERPADU -->
+            <div class="section-card" id="box-form-terpadu">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <h3
+                            style="font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem;">
+                            <i class='bx bx-slider-alt' style="color: var(--primary);"></i> Form Terpadu Pengelolaan
+                            &amp; Inspeksi Unit
+                        </h3>
+                        <p style="color: var(--text-gray); font-size: 0.88rem; margin-top: 0.25rem;">Satu form terpusat
+                            untuk inspeksi PDI, perubahan status kelayakan, maupun registrasi plat baru.</p>
+                    </div>
+                    <div class="form-mode-tabs">
+                        <button type="button" id="mode-btn-inspeksi" class="mode-pill-btn active"
+                            onclick="gantiModeFormBengkel('inspeksi')">
+                            <i class='bx bx-check-square'></i> Inspeksi &amp; Update Unit
+                        </button>
+                        <button type="button" id="mode-btn-tambah" class="mode-pill-btn"
+                            onclick="gantiModeFormBengkel('tambah')">
+                            <i class='bx bx-plus-circle'></i> Tambah Plat Unit Baru
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MODE A: INSPEKSI & UPDATE UNIT -->
+                <div id="form-area-inspeksi">
+                    <div class="form-grid" style="margin-bottom: 1.25rem;">
+                        <div class="form-group">
+                            <label>1. Pilih Model Kendaraan</label>
+                            <select id="unified-mobil-select" class="select-custom" onchange="onMobilTerpaduChange()">
+                                <option value="">-- Pilih Model Mobil --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>2. Pilih Unit Fisik (Plat Nomor)</label>
+                            <select id="unified-unit-select" class="select-custom" onchange="onUnitTerpaduChange()">
+                                <option value="">-- Pilih Plat Nomor Unit --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <label
+                        style="font-size: 0.78rem; font-weight: 700; color: var(--text-gray); text-transform: uppercase;">3.
+                        Checklist Kelayakan 8-Poin (PDI):</label>
+                    <div class="checklist-grid" id="checklist-komponen">
+                        <label class="check-item-box"><input type="checkbox" value="Oli Mesin & Filter" checked>
+                            <span>1. Oli Mesin &amp; Filter</span></label>
+                        <label class="check-item-box"><input type="checkbox" value="Sistem Pengereman" checked> <span>2.
+                                Sistem Pengereman</span></label>
+                        <label class="check-item-box"><input type="checkbox" value="Kondisi & Tekanan Ban" checked>
+                            <span>3. Kondisi &amp; Tekanan Ban</span></label>
+                        <label class="check-item-box"><input type="checkbox" value="Aki & Kelistrikan" checked> <span>4.
+                                Aki &amp; Kelistrikan</span></label>
+                        <label class="check-item-box"><input type="checkbox" value="Sistem Pendingin / AC" checked>
+                            <span>5. Sistem Pendingin / AC</span></label>
+                        <label class="check-item-box"><input type="checkbox" value="Radiator & Coolant" checked>
+                            <span>6. Radiator &amp; Coolant</span></label>
+                        <label class="check-item-box"><input type="checkbox" value="Lampu Utama & Wiper" checked>
+                            <span>7. Lampu Utama &amp; Wiper</span></label>
+                        <label class="check-item-box"><input type="checkbox" value="Kaki-Kaki & Suspensi" checked>
+                            <span>8. Kaki-Kaki &amp; Suspensi</span></label>
+                    </div>
+
+                    <div class="form-grid-3" style="margin-bottom: 1.25rem;">
+                        <div class="form-group">
+                            <label>4. Status Unit Fisik</label>
+                            <select id="unified-status-unit" class="select-custom">
+                                <option value="Tersedia">Siap Pakai (Tersedia)</option>
+                                <option value="Dalam Pengecekan">Dalam Pengecekan</option>
+                                <option value="Dalam Perbaikan">Dalam Perbaikan</option>
+                                <option value="Disewa">Disewa</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>5. Status Katalog Master</label>
+                            <select id="unified-status-master" class="select-custom">
+                                <option value="auto">Otomatis Sesuai Kondisi Unit</option>
+                                <option value="Layak Jalan">Set Manual: Layak Jalan</option>
+                                <option value="Pengecekan">Set Manual: Pengecekan</option>
+                                <option value="Perbaikan">Set Manual: Perbaikan</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>6. Catatan Diagnosa Mekanik</label>
+                            <input type="text" id="unified-catatan" class="form-input"
+                                placeholder="Contoh: Ganti oli & kampas rem selesai">
+                        </div>
+                    </div>
+
+                    <div
+                        style="display: flex; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap; border-top: 1px solid var(--border-color); padding-top: 1.25rem;">
+                        <button type="button" class="btn-success-action" onclick="simpanFormTerpadu(true)">
+                            <i class='bx bx-send'></i> Simpan &amp; Lapor Agen
+                        </button>
+                        <button type="button" class="btn-primary-action" onclick="simpanFormTerpadu(false)">
+                            <i class='bx bx-save'></i> Simpan Perubahan Unit
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MODE B: TAMBAH PLAT UNIT BARU -->
+                <div id="form-area-tambah" style="display: none;">
+                    <div class="form-grid" style="margin-bottom: 1.25rem;">
+                        <div class="form-group">
+                            <label>Pilih Model Kendaraan</label>
+                            <select id="tambah-unit-mobil" class="select-custom">
+                                <option value="">-- Pilih Model Mobil --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Varian Warna Kendaraan</label>
+                            <input type="text" id="tambah-unit-warna" class="form-input"
+                                placeholder="Contoh: Hitam Metalik">
+                        </div>
+                        <div class="form-group">
+                            <label>Nomor Plat Registrasi</label>
+                            <input type="text" id="tambah-unit-plat" class="form-input"
+                                placeholder="Contoh: D 1234 ABC">
+                        </div>
+                        <div class="form-group">
+                            <label>Status Awal Bengkel</label>
+                            <select id="tambah-unit-status" class="select-custom">
+                                <option value="Dalam Pengecekan">Dalam Pengecekan</option>
+                                <option value="Tersedia">Siap Pakai (Tersedia)</option>
+                                <option value="Dalam Perbaikan">Dalam Perbaikan</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Catatan Awal (Opsional)</label>
+                            <input type="text" id="tambah-unit-catatan" class="form-input"
+                                placeholder="Catatan kondisi awal saat unit masuk">
+                        </div>
+                    </div>
+                    <div
+                        style="display: flex; justify-content: flex-end; border-top: 1px solid var(--border-color); padding-top: 1.25rem;">
+                        <button type="button" class="btn-primary-action" onclick="simpanUnitFisikBaruTerpadu()">
+                            <i class='bx bx-plus-circle'></i> Daftarkan Plat Unit ke Bengkel
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SATU TABEL MONITORING & ANTREAN -->
+            <div class="section-card">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+                    <h3
+                        style="color: var(--text-light); font-weight: 800; font-size: 1.2rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class='bx bx-list-ul' style="color: var(--success);"></i> Daftar Unit Fisik &amp; Antrean
+                        Bengkel
+                    </h3>
+                    <div class="table-filter-group">
+                        <button type="button" class="filter-chip active"
+                            onclick="ubahFilterTabelUnit('semua', this)">Semua Unit</button>
+                        <button type="button" class="filter-chip" onclick="ubahFilterTabelUnit('antrean', this)">Antrean
+                            Bengkel (Cek / Perbaikan)</button>
+                        <button type="button" class="filter-chip" onclick="ubahFilterTabelUnit('siap', this)">Siap
+                            Pakai</button>
+                    </div>
+                </div>
+                <div style="width: 100%; overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Model Kendaraan</th>
+                                <th>Nomor Plat</th>
+                                <th>Warna</th>
+                                <th>Status Unit</th>
+                                <th>Catatan Diagnosa</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-semua-unit">
+                            <tr>
+                                <td colspan="7" style="text-align:center; color:var(--text-gray); padding:2rem;">Memuat
+                                    daftar unit fisik...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL 3: LIVE CHAT KOORDINASI AGEN -->
+        <div id="panel-chat" class="panel-section">
+            <div class="section-card">
+                <h3 style="font-size:1.25rem; font-weight:800; display:flex; align-items:center; gap:0.5rem;">
+                    <i class='bx bx-chat' style="color:var(--primary);"></i> Koordinasi Langsung dengan Tim Agen
+                </h3>
+                <p style="color:var(--text-gray); font-size:0.88rem; margin-top:0.25rem;">Laporkan kesiapan unit selesai
+                    servis atau minta penarikan unit rusak dari katalog pemasaran.</p>
+
+                <div class="chat-box-layout">
+                    <div class="chat-sidebar-users">
+                        <p
+                            style="font-size: 0.74rem; color: var(--text-gray); font-weight:800; margin-bottom: 0.4rem; text-transform: uppercase;">
+                            Daftar Agen Bertugas</p>
+                        <div id="list-agen-chat" style="display:flex; flex-direction:column; gap:0.5rem;">
+                            <p style="font-size:0.85rem; color:var(--text-gray);">Memuat daftar agen...</p>
+                        </div>
+                    </div>
+                    <div class="chat-main-area">
+                        <div id="konten-chat">
+                            <div style="text-align: center; margin-top: 10rem; color: var(--text-gray);">
+                                <i class="bx bx-conversation"
+                                    style="font-size: 3.5rem; color: rgba(255,255,255,0.08); margin-bottom: 0.75rem; display:block;"></i>
+                                <p style="font-size: 0.92rem;">Pilih akun Agen di panel kiri untuk memulai obrolan
+                                    koordinasi.</p>
+                            </div>
+                        </div>
+                        <div class="chat-input-footer">
+                            <input type="text" id="input-pesan" placeholder="Pilih agen terlebih dahulu..." disabled>
+                            <button id="btn-kirim" disabled><i class="bx bxs-send"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL TAMBAH / EDIT MASTER MOBIL -->
+    <div class="modal-overlay" id="modal-mobil">
+        <div class="modal-content">
+            <h3 id="modal-title"
+                style="margin-top: 0; margin-bottom: 1.5rem; color: var(--text-light); display: flex; align-items: center; gap: 0.5rem; font-weight: 800;">
+                <i class='bx bx-plus-circle' style="color: var(--primary);"></i> Input Model Master Kendaraan
+            </h3>
+            <form id="form-tambah-mobil" class="form-grid">
+                <input type="hidden" id="edit-id">
+
+                <div class="form-group full-width">
+                    <label>Nama Model Kendaraan</label>
+                    <input type="text" id="add-nama" class="form-input" placeholder="Contoh: Toyota Avanza Veloz"
+                        required>
+                </div>
+                <div class="form-group full-width">
+                    <label>Jenis / Klasifikasi</label>
+                    <input type="text" id="add-jenis" class="form-input" placeholder="Contoh: MPV / SUV / Sedan"
+                        required>
+                </div>
+                <div class="form-group">
+                    <label>Transmisi</label>
+                    <select id="add-transmisi" class="select-custom">
+                        <option value="Otomatis (AT)">Otomatis (AT)</option>
+                        <option value="Manual (MT)">Manual (MT)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Tahun Rilis</label>
+                    <input type="number" id="add-tahun" class="form-input" placeholder="Contoh: 2024" required>
+                </div>
+                <div class="form-group">
+                    <label>Harga Sewa / Hari (Rp)</label>
+                    <input type="number" id="add-harga" class="form-input" placeholder="Contoh: 450000" required>
+                </div>
+                <div class="form-group">
+                    <label>Kapasitas Kursi</label>
+                    <input type="number" id="add-kursi" class="form-input" placeholder="Contoh: 7" required>
+                </div>
+                <div class="form-group">
+                    <label>Base Odometer (KM)</label>
+                    <input type="number" id="add-km" class="form-input" placeholder="Contoh: 15000" required>
+                </div>
+                <div class="form-group">
+                    <label>URL Foto Mobil (Opsional)</label>
+                    <input type="url" id="add-image" class="form-input" placeholder="https://...">
+                </div>
+                <div class="full-width"
+                    style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.25rem;">
+                    <button type="button" id="btn-tutup-modal"
+                        style="padding:0.75rem 1.5rem; border-radius:50px; font-weight:700; background:rgba(255,255,255,0.06); border:none; color:white; cursor:pointer; font-size:0.9rem;">Batal</button>
+                    <button type="submit" id="btn-submit-form" class="btn-primary-action"
+                        style="padding:0.75rem 1.5rem; font-size:0.9rem;">Simpan Unit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/supabaseInit.js"></script>
+    <script src="js/chat.js"></script>
+
+    <script>
+        const modal = document.getElementById('modal-mobil');
+        const formMobil = document.getElementById('form-tambah-mobil');
+        const modalTitle = document.getElementById('modal-title');
+        const btnSubmitForm = document.getElementById('btn-submit-form');
+        let globalCarsData = [];
+        let currentMekanikId = "";
+        let daftarAgenLokal = [];
+        let agenAktifTerpilih = null;
+        let filterTabelUnitAktif = 'semua';
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const { data: { session } } = await supabase.auth.getSession();
+
+            if (!session) { localStorage.clear(); window.location.replace('login-staff.html'); return; }
+
+            const userRole = localStorage.getItem('userRole') || session.user.user_metadata?.role;
+            if (userRole !== 'mekanik') {
+                localStorage.clear(); await supabase.auth.signOut();
+                window.location.replace('login-staff.html'); return;
+            }
+
+            currentMekanikId = session.user.id;
+            document.getElementById('user-display').innerHTML = `<i class='bx bx-user-circle' style='font-size:1.2rem; color:var(--primary);'></i> <span>Mekanik Hub: ${session.user.email.split('@')[0]}</span>`;
+
+            await fetchArmada();
+            await fetchDaftarAgenChat();
+
+            document.getElementById('btn-buka-modal').addEventListener('click', () => {
+                formMobil.reset();
+                document.getElementById('edit-id').value = '';
+                modalTitle.innerHTML = `<i class='bx bx-plus-circle' style='color: var(--primary);'></i> Input Model Master Kendaraan`;
+                btnSubmitForm.innerHTML = 'Simpan Unit';
+                modal.style.display = 'flex';
+            });
+
+            document.getElementById('btn-tutup-modal').addEventListener('click', () => { modal.style.display = 'none'; formMobil.reset(); });
+            document.getElementById('btn-logout').addEventListener('click', async () => {
+                await supabase.auth.signOut(); localStorage.clear(); window.location.replace('login-staff.html');
+            });
+        });
+
+        function switchMechanicPanel(panelName, el) {
+            document.querySelectorAll('.panel-section').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
+            document.getElementById(`panel-${panelName}`).classList.add('active');
+            if (el) el.classList.add('active');
+        }
+
+        function gantiModeFormBengkel(mode) {
+            const isInspeksi = mode === 'inspeksi';
+            document.getElementById('mode-btn-inspeksi').classList.toggle('active', isInspeksi);
+            document.getElementById('mode-btn-tambah').classList.toggle('active', !isInspeksi);
+            document.getElementById('form-area-inspeksi').style.display = isInspeksi ? 'block' : 'none';
+            document.getElementById('form-area-tambah').style.display = isInspeksi ? 'none' : 'block';
+        }
+
+        function arahkanKeFormTerpadu(mobilId, unitId = '') {
+            switchMechanicPanel('bengkel', document.getElementById('nav-bengkel'));
+            gantiModeFormBengkel('inspeksi');
+
+            const selectMobil = document.getElementById('unified-mobil-select');
+            selectMobil.value = mobilId;
+            onMobilTerpaduChange();
+
+            if (unitId) {
+                const selectUnit = document.getElementById('unified-unit-select');
+                selectUnit.value = unitId;
+                onUnitTerpaduChange();
+            }
+
+            document.getElementById('box-form-terpadu').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function laporUnitKeAgen(teksKonteks) {
+            switchMechanicPanel('chat', document.getElementById('nav-chat'));
+
+            if (daftarAgenLokal.length > 0) {
+                const targetAgen = agenAktifTerpilih || daftarAgenLokal[0];
+                const btnAgen = document.getElementById(`btn-agen-${targetAgen.id}`);
+                pilihAgenUntukChat(targetAgen.id, targetAgen.nama || 'Agen Admin', btnAgen);
+
+                setTimeout(() => {
+                    const inputEl = document.getElementById('input-pesan');
+                    if (inputEl) {
+                        inputEl.value = `[Laporan Bengkel: ${teksKonteks}] `;
+                        inputEl.focus();
+                    }
+                }, 150);
+            }
+        }
+
+        async function fetchDaftarAgenChat() {
+            const container = document.getElementById('list-agen-chat');
+            try {
+                const { data: agenList, error } = await supabase
+                    .from('profil_staff')
+                    .select('id, nama, role')
+                    .eq('role', 'agen');
+
+                if (error) throw error;
+                daftarAgenLokal = agenList || [];
+                container.innerHTML = '';
+
+                if (daftarAgenLokal.length === 0) {
+                    container.innerHTML = `<p style="font-size:0.85rem; color:var(--text-gray); padding:1rem;">Belum ada akun Agen terdaftar.</p>`;
+                    return;
+                }
+
+                daftarAgenLokal.forEach((agen, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'user-chat-item';
+                    btn.id = `btn-agen-${agen.id}`;
+                    btn.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-size:0.7rem; background:rgba(16,185,129,0.16); color:#34D399; padding:2px 8px; border-radius:50px; font-weight:700;">AGEN ADMIN</span>
+                            <span style="font-size:0.7rem; color:#10B981;">● Online</span>
+                        </div>
+                        <div style="font-size:0.95rem; font-weight:700; color:var(--text-light);">${escapeHtml(agen.nama || 'Agen Operasional')}</div>
+                        <div style="font-size:0.75rem; color:#38BDF8;"><i class='bx bx-message-square-dots'></i> Klik untuk koordinasi</div>
+                    `;
+                    btn.addEventListener('click', () => pilihAgenUntukChat(agen.id, agen.nama || 'Agen Admin', btn));
+                    container.appendChild(btn);
+
+                    if (idx === 0) {
+                        pilihAgenUntukChat(agen.id, agen.nama || 'Agen Admin', btn);
+                    }
+                });
+            } catch (err) {
+                container.innerHTML = `<p style="font-size:0.85rem; color:var(--danger);">${window.formatSupabaseError(err)}</p>`;
+            }
+        }
+
+        function pilihAgenUntukChat(agenId, namaAgen, btnEl) {
+            agenAktifTerpilih = { id: agenId, nama: namaAgen };
+            document.querySelectorAll('#list-agen-chat .user-chat-item').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+
+            const inputEl = document.getElementById('input-pesan');
+            const btnKirim = document.getElementById('btn-kirim');
+            inputEl.removeAttribute('disabled');
+            inputEl.placeholder = `Kirim pesan koordinasi ke ${namaAgen}...`;
+            btnKirim.removeAttribute('disabled');
+
+            inisialisasiFiturChat(currentMekanikId, agenId, null, null);
+        }
+
+        function eksporDataArmada() {
+            if (globalCarsData.length === 0) {
+                Swal.fire({ title: 'Data Kosong', text: 'Tidak ada data armada.', icon: 'warning', background: '#111827', color: '#F8FAFC' });
+                return;
+            }
+            const tbodyHidden = document.getElementById('tbody-hidden-ekspor');
+            tbodyHidden.innerHTML = '';
+            globalCarsData.forEach(car => {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td>${car.id}</td><td>${escapeHtml(car.nama_kendaraan)}</td><td>${escapeHtml(car.jenis)}</td><td>${escapeHtml(car.transmisi || '-')}</td><td>${car.tahun_mobil || '-'}</td><td>Rp ${car.harga_sewa}</td><td>${escapeHtml(car.status_mekanik || 'Pengecekan')}</td>`;
+                tbodyHidden.appendChild(row);
+            });
+            const table = document.getElementById('hidden-table-ekspor');
+            const workbook = XLSX.utils.table_to_book(table, { sheet: "Laporan Kelayakan Mekanik" });
+            XLSX.writeFile(workbook, `Data_Kondisi_Workshop_${new Date().toISOString().slice(0, 10)}.xlsx`);
+        }
+
+        async function fetchArmada() {
+            const filterKondisi = document.getElementById('filter-kelayakan') ? document.getElementById('filter-kelayakan').value : "semua";
+            const container = document.getElementById('fleet-container');
+
+            const { data: cars, error } = await supabase.from('kendaraan').select('*, unit_kendaraan(*)').order('id', { ascending: false });
+            if (error) {
+                container.innerHTML = `<p style="color:var(--danger);">${window.formatSupabaseError(error)}</p>`;
+                return;
+            }
+
+            globalCarsData = cars || [];
+            let totalUnitFisik = 0; let totalReady = 0; let totalChecking = 0; let totalRepair = 0;
+
+            globalCarsData.forEach(car => {
+                if (car.unit_kendaraan && car.unit_kendaraan.length > 0) {
+                    car.unit_kendaraan.forEach(unit => {
+                        totalUnitFisik++;
+                        if (unit.status_unit === 'Dalam Perbaikan') totalRepair++;
+                        else if (unit.status_unit === 'Dalam Pengecekan' || unit.status_unit === 'Pengecekan') totalChecking++;
+                        else totalReady++;
+                    });
+                }
+            });
+
+            document.getElementById('stat-total').innerText = totalUnitFisik;
+            document.getElementById('stat-ready').innerText = totalReady;
+            document.getElementById('stat-checking').innerText = totalChecking;
+            document.getElementById('stat-repair').innerText = totalRepair;
+            document.getElementById('badge-antrean-bengkel').innerText = totalChecking + totalRepair;
+
+            // Sinkronisasi dropdown pada Form Terpadu
+            const opsiMobilHTML = `<option value="">-- Pilih Model Mobil --</option>` +
+                globalCarsData.map(c => `<option value="${c.id}">${escapeHtml(c.nama_kendaraan)} (${escapeHtml(c.status_mekanik || 'Pengecekan')})</option>`).join('');
+
+            const selectUnifiedMobil = document.getElementById('unified-mobil-select');
+            const prevMobil = selectUnifiedMobil.value;
+            selectUnifiedMobil.innerHTML = opsiMobilHTML;
+            if (prevMobil) {
+                selectUnifiedMobil.value = prevMobil;
+                onMobilTerpaduChange();
+            }
+
+            const selectTambahMobil = document.getElementById('tambah-unit-mobil');
+            const prevTambahMobil = selectTambahMobil.value;
+            selectTambahMobil.innerHTML = opsiMobilHTML;
+            if (prevTambahMobil) selectTambahMobil.value = prevTambahMobil;
+
+            // Render Katalog Master Hub
+            const filteredCars = filterKondisi === "semua" ? globalCarsData : globalCarsData.filter(c => (c.status_mekanik || 'Pengecekan') === filterKondisi);
+
+            if (filteredCars.length === 0) {
+                container.innerHTML = '<div style="grid-column:1/-1; background:var(--bg-card); padding:3rem; text-align:center; border-radius:16px; color:var(--text-gray); border:1px dashed var(--border-color);">Tidak ada master kendaraan dengan filter ini.</div>';
+            } else {
+                container.innerHTML = '';
+                filteredCars.forEach(car => {
+                    const totalUnit = car.unit_kendaraan ? car.unit_kendaraan.length : 0;
+                    const card = document.createElement('div');
+                    card.className = 'car-manage-card';
+
+                    let pillClass = 'status-pill-warning';
+                    if (car.status_mekanik === 'Layak Jalan') pillClass = 'status-pill-success';
+                    if (car.status_mekanik === 'Perbaikan') pillClass = 'status-pill-danger';
+
+                    const encodedCar = encodeURIComponent(JSON.stringify(car));
+
+                    card.innerHTML = `
+                        <div class="card-body">
+                            <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom: 0.75rem;">
+                                <h3 style="margin: 0; color: var(--text-light); font-size: 1.18rem; font-weight: 800;">${escapeHtml(car.nama_kendaraan)}</h3>
+                                <div style="display: flex; gap: 0.25rem;">
+                                    <button class="btn-action-icon btn-edit" onclick="bukaModalEdit('${encodedCar}')" title="Ubah Spesifikasi Master">
+                                        <i class='bx bx-edit-alt'></i>
+                                    </button>
+                                    <button class="btn-action-icon btn-delete" onclick="hapusMobil('${car.id}')" title="Hapus Kendaraan"><i class='bx bx-trash'></i></button>
+                                </div>
+                            </div>
+                            <div style="display:flex; flex-direction:column; gap:0.45rem; margin: 1.15rem 0 0.5rem 0; font-size: 0.85rem; color: var(--text-gray); font-weight: 600;">
+                                <div><i class='bx bx-purchase-tag-alt' style='color:var(--primary); margin-right:4px;'></i> Klasifikasi: ${escapeHtml(car.jenis)}</div>
+                                <div><i class='bx bx-cog' style='color:var(--primary); margin-right:4px;'></i> Transmisi: ${escapeHtml(car.transmisi || '-')}</div>
+                                <div><i class='bx bx-user' style='color:var(--primary); margin-right:4px;'></i> Kapasitas: ${car.kursi || 5} Kursi</div>
+                                <div style="color:#34D399;"><i class='bx bx-money' style='color:var(--success); margin-right:4px;'></i> Base Tarif: Rp ${Number(car.harga_sewa || 0).toLocaleString('id-ID')}/Hari</div>
+                                <div style="margin-top:0.35rem;"><span class="status-pill ${pillClass}">Master Sistem: ${escapeHtml(car.status_mekanik || 'Pengecekan')}</span></div>
+                                <div style="margin-top:0.45rem; font-weight:700; color:var(--text-light); font-size: 0.85rem;"><i class='bx bx-layer' style='color:var(--primary); margin-right:4px;'></i> Total Terdaftar: ${totalUnit} Unit Fisik</div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <button onclick="arahkanKeFormTerpadu('${car.id}')" class="btn-primary-action" style="width:100%; border-radius:8px; justify-content:center; font-size:0.84rem; padding:0.75rem;">
+                                <i class='bx bx-wrench'></i> Kelola &amp; Inspeksi Unit
+                            </button>
+                        </div>`;
+                    container.appendChild(card);
+                });
+            }
+
+            renderTabelUnitTerpadu();
+        }
+
+        function ubahFilterTabelUnit(filter, btnEl) {
+            filterTabelUnitAktif = filter;
+            document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            renderTabelUnitTerpadu();
+        }
+
+        function renderTabelUnitTerpadu() {
+            const tbody = document.getElementById('tbody-semua-unit');
+            let semuaUnit = [];
+
+            globalCarsData.forEach(car => {
+                if (car.unit_kendaraan && car.unit_kendaraan.length > 0) {
+                    car.unit_kendaraan.forEach(unit => {
+                        semuaUnit.push({ car, unit });
+                    });
+                }
+            });
+
+            if (filterTabelUnitAktif === 'antrean') {
+                semuaUnit = semuaUnit.filter(item => ['Dalam Perbaikan', 'Dalam Pengecekan', 'Pengecekan'].includes(item.unit.status_unit));
+            } else if (filterTabelUnitAktif === 'siap') {
+                semuaUnit = semuaUnit.filter(item => item.unit.status_unit === 'Tersedia');
+            }
+
+            if (semuaUnit.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-gray); padding:2.25rem;">Tidak ada unit fisik pada kategori filter ini.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = '';
+            semuaUnit.forEach(({ car, unit }, idx) => {
+                let badgeUnitClass = 'status-pill-success';
+                if (unit.status_unit === 'Dalam Perbaikan') badgeUnitClass = 'status-pill-danger';
+                else if (unit.status_unit === 'Disewa') badgeUnitClass = 'status-pill-warning';
+                else if (unit.status_unit === 'Dalam Pengecekan' || unit.status_unit === 'Pengecekan') badgeUnitClass = 'status-pill-info';
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${idx + 1}</td>
+                    <td><strong>${escapeHtml(car.nama_kendaraan)}</strong></td>
+                    <td style="font-family:monospace; color:var(--primary); font-weight:700;">${escapeHtml(unit.nomor_plat)}</td>
+                    <td>${escapeHtml(unit.warna)}</td>
+                    <td><span class="status-pill ${badgeUnitClass}" style="font-size:0.7rem;">${escapeHtml(unit.status_unit)}</span></td>
+                    <td style="color:var(--text-gray); font-size:0.85rem;">${escapeHtml(unit.catatan_mekanik) || '<span style="color:#4B5563;">Normal / Belum ada catatan</span>'}</td>
+                    <td>
+                        <div style="display:flex; gap:0.4rem; align-items:center;">
+                            <button class="btn-mini btn-mini-primary" onclick="arahkanKeFormTerpadu('${car.id}', '${unit.id}')">
+                                <i class='bx bx-edit-alt'></i> Periksa
+                            </button>
+                            <button class="btn-action-icon btn-delete" onclick="hapusUnitFisik('${unit.id}', '${car.id}')" title="Hapus Unit">
+                                <i class='bx bx-trash-alt'></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function onMobilTerpaduChange() {
+            const mobilId = document.getElementById('unified-mobil-select').value;
+            const selectUnit = document.getElementById('unified-unit-select');
+            const mobil = globalCarsData.find(c => String(c.id) === String(mobilId));
+
+            if (!mobil || !mobil.unit_kendaraan || mobil.unit_kendaraan.length === 0) {
+                selectUnit.innerHTML = `<option value="">-- Belum ada unit plat terdaftar (Gunakan tab Tambah Plat) --</option>`;
+                document.getElementById('unified-catatan').value = '';
+                return;
+            }
+
+            selectUnit.innerHTML = `<option value="">-- Pilih Plat Nomor Unit --</option>` +
+                mobil.unit_kendaraan.map(u => `<option value="${u.id}">${escapeHtml(u.nomor_plat)} - ${escapeHtml(u.warna)} (${escapeHtml(u.status_unit)})</option>`).join('');
+        }
+
+        function onUnitTerpaduChange() {
+            const mobilId = document.getElementById('unified-mobil-select').value;
+            const unitId = document.getElementById('unified-unit-select').value;
+            const mobil = globalCarsData.find(c => String(c.id) === String(mobilId));
+            if (!mobil || !mobil.unit_kendaraan) return;
+
+            const unit = mobil.unit_kendaraan.find(u => String(u.id) === String(unitId));
+            if (unit) {
+                document.getElementById('unified-status-unit').value = unit.status_unit === 'Pengecekan' ? 'Dalam Pengecekan' : (unit.status_unit || 'Tersedia');
+                document.getElementById('unified-catatan').value = unit.catatan_mekanik || '';
+            }
+        }
+
+        async function simpanFormTerpadu(kirimKeAgen = false) {
+            const mobilId = document.getElementById('unified-mobil-select').value;
+            const unitId = document.getElementById('unified-unit-select').value;
+            const statusUnitBaru = document.getElementById('unified-status-unit').value;
+            const statusMasterPilihan = document.getElementById('unified-status-master').value;
+            const catatanInput = document.getElementById('unified-catatan').value.trim();
+
+            if (!mobilId || !unitId) {
+                return Swal.fire({ icon: 'warning', title: 'Pilih Unit Dahulu', text: 'Silakan pilih model mobil dan plat nomor unit yang akan disimpan.', background: '#111827', color: '#F8FAFC' });
+            }
+
+            const checkboxes = document.querySelectorAll('#checklist-komponen input[type="checkbox"]');
+            const gagalList = [];
+            let lulusCount = 0;
+
+            checkboxes.forEach(cb => {
+                if (cb.checked) lulusCount++;
+                else gagalList.push(cb.value);
+            });
+
+            let catatanFinal = catatanInput;
+            if (lulusCount < checkboxes.length) {
+                const infoGagal = `PDI (${lulusCount}/${checkboxes.length} OK, Cek: ${gagalList.join(', ')})`;
+                catatanFinal = catatanInput ? `${infoGagal} | ${catatanInput}` : infoGagal;
+            } else if (!catatanInput && statusUnitBaru === 'Tersedia') {
+                catatanFinal = `Inspeksi PDI Lulus (${lulusCount}/${checkboxes.length} poin OK) - Siap Jalan`;
+            }
+
+            try {
+                const { error: errUnit } = await supabase
+                    .from('unit_kendaraan')
+                    .update({ status_unit: statusUnitBaru, catatan_mekanik: catatanFinal })
+                    .eq('id', unitId);
+
+                if (errUnit) throw errUnit;
+
+                if (statusMasterPilihan === 'auto') {
+                    await aktualisasiStatusMasterOtomatis(mobilId);
+                } else {
+                    const { error: errMaster } = await supabase
+                        .from('kendaraan')
+                        .update({ status_mekanik: statusMasterPilihan })
+                        .eq('id', mobilId);
+                    if (errMaster) throw errMaster;
+                }
+
+                const mobilObj = globalCarsData.find(c => String(c.id) === String(mobilId));
+                const unitObj = mobilObj?.unit_kendaraan?.find(u => String(u.id) === String(unitId));
+
+                await fetchArmada();
+
+                if (kirimKeAgen && mobilObj && unitObj) {
+                    laporUnitKeAgen(`${mobilObj.nama_kendaraan} (${unitObj.nomor_plat} - ${unitObj.warna}) → Status: ${statusUnitBaru}. ${catatanFinal}`);
+                } else {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Data Unit Disimpan!',
+                        text: 'Status fisik unit, diagnosa, dan status master berhasil diperbarui.',
+                        background: '#111827',
+                        color: '#F8FAFC',
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
+                }
+            } catch (err) {
+                Swal.fire({ icon: 'error', title: 'Gagal Menyimpan', text: window.formatSupabaseError(err), background: '#111827', color: '#F8FAFC' });
+            }
+        }
+
+        async function simpanUnitFisikBaruTerpadu() {
+            const mobilId = document.getElementById('tambah-unit-mobil').value;
+            const warna = document.getElementById('tambah-unit-warna').value.trim();
+            const plat = document.getElementById('tambah-unit-plat').value.trim().toUpperCase();
+            const statusAwal = document.getElementById('tambah-unit-status').value;
+            const catatanAwal = document.getElementById('tambah-unit-catatan').value.trim();
+
+            if (!mobilId || !warna || !plat) {
+                return Swal.fire({ icon: 'warning', title: 'Data Belum Lengkap', text: 'Model mobil, warna, dan nomor plat wajib diisi.', background: '#111827', color: '#F8FAFC' });
+            }
+
+            try {
+                const { error } = await supabase.from('unit_kendaraan').insert([{
+                    id_kendaraan: mobilId,
+                    warna: warna,
+                    nomor_plat: plat,
+                    status_unit: statusAwal,
+                    catatan_mekanik: catatanAwal
+                }]);
+                if (error) throw error;
+
+                await aktualisasiStatusMasterOtomatis(mobilId);
+
+                document.getElementById('tambah-unit-warna').value = '';
+                document.getElementById('tambah-unit-plat').value = '';
+                document.getElementById('tambah-unit-catatan').value = '';
+
+                await fetchArmada();
+                gantiModeFormBengkel('inspeksi');
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Unit Berhasil Didaftarkan!',
+                    text: `Plat ${plat} telah ditambahkan ke bengkel.`,
+                    background: '#111827',
+                    color: '#F8FAFC',
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+            } catch (err) {
+                Swal.fire({ icon: 'error', title: 'Gagal Menambah Unit', text: window.formatSupabaseError(err), background: '#111827', color: '#F8FAFC' });
+            }
+        }
+
+        async function aktualisasiStatusMasterOtomatis(idKendaraan) {
+            try {
+                const { data: units, error } = await supabase.from('unit_kendaraan').select('status_unit').eq('id_kendaraan', idKendaraan);
+                if (error) throw error;
+                let statusMasterBaru = 'Pengecekan';
+                if (units && units.length > 0) {
+                    const semuaUnitRusak = units.every(u => u.status_unit === 'Dalam Perbaikan');
+                    const semuaUnitCekAtauRusak = units.every(u => ['Dalam Perbaikan', 'Dalam Pengecekan', 'Pengecekan'].includes(u.status_unit));
+                    const adaUnitSiap = units.some(u => ['Tersedia', 'Disewa'].includes(u.status_unit));
+                    if (semuaUnitRusak) statusMasterBaru = 'Perbaikan';
+                    else if (semuaUnitCekAtauRusak && !adaUnitSiap) statusMasterBaru = 'Pengecekan';
+                    else if (adaUnitSiap) statusMasterBaru = 'Layak Jalan';
+                }
+                await supabase.from('kendaraan').update({ status_mekanik: statusMasterBaru }).eq('id', idKendaraan);
+            } catch (err) { console.error(err); }
+        }
+
+        async function hapusUnitFisik(idUnit, idKendaraan) {
+            Swal.fire({
+                title: 'Hapus Unit Fisik?',
+                text: 'Plat nomor ini akan dihapus dari daftar armada bengkel.',
+                icon: 'warning',
+                background: '#111827',
+                color: '#F8FAFC',
+                showCancelButton: true,
+                confirmButtonColor: '#EF4444',
+                confirmButtonText: 'Ya, Hapus'
+            }).then(async (r) => {
+                if (r.isConfirmed) {
+                    try {
+                        const { error } = await supabase.from('unit_kendaraan').delete().eq('id', idUnit);
+                        if (error) throw error;
+                        await aktualisasiStatusMasterOtomatis(idKendaraan);
+                        await fetchArmada();
+                    } catch (err) {
+                        Swal.fire('Gagal', window.formatSupabaseError(err), 'error');
+                    }
+                }
+            });
+        }
+
+        function bukaModalEdit(encodedCar) {
+            const car = JSON.parse(decodeURIComponent(encodedCar));
+            document.getElementById('edit-id').value = car.id;
+            document.getElementById('add-nama').value = car.nama_kendaraan || '';
+            document.getElementById('add-jenis').value = car.jenis || '';
+            document.getElementById('add-transmisi').value = car.transmisi || 'Otomatis (AT)';
+            document.getElementById('add-tahun').value = car.tahun_mobil || 2024;
+            document.getElementById('add-harga').value = car.harga_sewa || 0;
+            document.getElementById('add-km').value = car.km_awal || 0;
+            document.getElementById('add-kursi').value = car.kursi || 5;
+            document.getElementById('add-image').value = car.image_url || '';
+            modalTitle.innerHTML = `<i class='bx bx-edit-alt' style='color: var(--primary);'></i> Ubah Spesifikasi Master`;
+            btnSubmitForm.innerHTML = 'Perbarui Data Master';
+            modal.style.display = 'flex';
+        }
+
+        formMobil.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const editId = document.getElementById('edit-id').value;
+            const imageVal = document.getElementById('add-image').value.trim();
+
+            const payload = {
+                nama_kendaraan: document.getElementById('add-nama').value.trim(),
+                jenis: document.getElementById('add-jenis').value.trim(),
+                transmisi: document.getElementById('add-transmisi').value,
+                tahun_mobil: parseInt(document.getElementById('add-tahun').value),
+                harga_sewa: parseInt(document.getElementById('add-harga').value),
+                km_awal: parseInt(document.getElementById('add-km').value),
+                kursi: parseInt(document.getElementById('add-kursi').value),
+                image_url: imageVal || null,
+                status_mekanik: 'Pengecekan'
+            };
+
+            try {
+                if (editId) {
+                    delete payload.status_mekanik;
+                    const { error } = await supabase.from('kendaraan').update(payload).eq('id', editId);
+                    if (error) throw error;
+                } else {
+                    const { error } = await supabase.from('kendaraan').insert([payload]);
+                    if (error) throw error;
+                }
+                modal.style.display = 'none';
+                fetchArmada();
+            } catch (err) {
+                Swal.fire({ title: 'Gagal Menyimpan', text: window.formatSupabaseError(err), icon: 'error', background: '#111827', color: '#F8FAFC' });
+            }
+        });
+
+        async function hapusMobil(carId) {
+            Swal.fire({
+                title: 'Hapus Master?',
+                text: "Semua sub-unit fisik dan riwayat terkait akan ikut terhapus.",
+                icon: 'warning',
+                background: '#111827',
+                color: '#F8FAFC',
+                showCancelButton: true,
+                confirmButtonColor: '#EF4444'
+            }).then(async (r) => {
+                if (r.isConfirmed) {
+                    try {
+                        await supabase.from('chat').delete().eq('id_kendaraan', carId);
+                        await supabase.from('unit_kendaraan').delete().eq('id_kendaraan', carId);
+                        await supabase.from('transaksi').delete().eq('id_kendaraan', carId);
+                        const { error } = await supabase.from('kendaraan').delete().eq('id', carId);
+                        if (error) throw error;
+                        fetchArmada();
+                    } catch (err) {
+                        Swal.fire({ title: 'Gagal Menghapus', text: window.formatSupabaseError(err), icon: 'error', background: '#111827', color: '#F8FAFC' });
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

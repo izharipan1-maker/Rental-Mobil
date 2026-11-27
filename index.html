@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DriveNow - Premium Car Rental</title>
+    <script>
+        // Hanya alihkan jika yang membuka adalah akun Staff (Agen/Mekanik)
+        window.addEventListener('pageshow', function () {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            const userRole = localStorage.getItem('userRole');
+
+            if (isLoggedIn === 'true' && userRole === 'agent') {
+                window.location.replace('dashboard-agen.html');
+            }
+            if (isLoggedIn === 'true' && userRole === 'mekanik') {
+                window.location.replace('dashboard-mekanik.html');
+            }
+        });
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366F1;
+            --primary-light: rgba(99, 102, 241, 0.12);
+            --primary-dark: #4F46E5;
+            --bg-dark: #090D16;
+            --bg-card: #111827;
+            --bg-input: #1F2937;
+            --text-light: #F8FAFC;
+            --text-gray: #94A3B8;
+            --border-color: #374151;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --shadow-soft: 0 12px 35px -10px rgba(0, 0, 0, 0.55);
+            --radius-lg: 1.25rem;
+            --radius-md: 0.75rem;
+            --transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            letter-spacing: -0.01em;
+            overflow-x: hidden;
+        }
+
+        /* NAVBAR */
+        nav {
+            background: rgba(17, 24, 39, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--text-light);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            letter-spacing: -0.03em;
+        }
+
+        .logo i {
+            color: var(--primary);
+            font-size: 1.65rem;
+            filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.6));
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+        }
+
+        .nav-link {
+            color: var(--text-gray);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--text-light);
+        }
+
+        .nav-auth-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .user-badge {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .btn-nav-outline {
+            padding: 0.58rem 1.25rem;
+            border-radius: 50px;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-light);
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .btn-nav-outline:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .btn-dashboard {
+            padding: 0.6rem 1.3rem;
+            border-radius: 50px;
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: var(--transition);
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-dashboard:hover {
+            background: var(--primary-dark);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+            transform: translateY(-1px);
+        }
+
+        /* HERO SECTION */
+        .hero-wrapper {
+            position: relative;
+            background: radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.14) 0%, transparent 50%);
+        }
+
+        .hero-section {
+            padding: 5.5rem 2rem 4.5rem 2rem;
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4rem;
+        }
+
+        @media (max-width: 968px) {
+            .hero-section {
+                flex-direction: column;
+                text-align: center;
+                padding: 3.5rem 1.5rem;
+            }
+        }
+
+        .hero-content {
+            flex: 1;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--primary-light);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: #A5B4FC;
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-content h1 {
+            font-size: 3.4rem;
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.25rem;
+        }
+
+        @media (max-width: 640px) {
+            .hero-content h1 {
+                font-size: 2.35rem;
+            }
+        }
+
+        .hero-content h1 span {
+            background: linear-gradient(135deg, #818CF8, #38BDF8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-content p {
+            color: var(--text-gray);
+            font-size: 1.08rem;
+            line-height: 1.65;
+            margin-bottom: 2.25rem;
+            max-width: 540px;
+        }
+
+        @media (max-width: 968px) {
+            .hero-content p {
+                margin-left: auto;
+                margin-right: auto;
+            }
+        }
+
+        .hero-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 968px) {
+            .hero-actions {
+                justify-content: center;
+            }
+        }
+
+        .btn-cta {
+            padding: 0.95rem 2rem;
+            background: var(--primary);
+            color: white;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.98rem;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-cta:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(99, 102, 241, 0.6);
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 2.5rem;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        @media (max-width: 968px) {
+            .hero-stats {
+                justify-content: center;
+            }
+        }
+
+        .hero-stat-item h4 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-light);
+        }
+
+        .hero-stat-item span {
+            font-size: 0.8rem;
+            color: var(--text-gray);
+            font-weight: 600;
+        }
+
+        .hero-image-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            position: relative;
+        }
+
+        .hero-img {
+            width: 100%;
+            max-width: 560px;
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+            object-fit: cover;
+        }
+
+        /* CATALOG SECTION */
+        .catalog-section {
+            max-width: 1280px;
+            margin: 3rem auto 6rem auto;
+            padding: 0 2rem;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.6rem;
+        }
+
+        .section-header p {
+            color: var(--text-gray);
+            font-size: 1rem;
+        }
+
+        .guest-notice-banner {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(56, 189, 248, 0.08));
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: var(--radius-lg);
+            padding: 1.15rem 1.75rem;
+            margin-bottom: 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 2.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-gray);
+            padding: 0.55rem 1.25rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .cars-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        @media (max-width: 480px) {
+            .cars-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .car-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+            box-shadow: var(--shadow-soft);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .car-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(99, 102, 241, 0.45);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.65);
+        }
+
+        .car-img-box {
+            width: 100%;
+            height: 220px;
+            position: relative;
+            background: #0d1321;
+            overflow: hidden;
+        }
+
+        .car-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .car-card:hover .car-img-box img {
+            transform: scale(1.05);
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            padding: 0.35rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            backdrop-filter: blur(8px);
+            z-index: 5;
+        }
+
+        .car-info {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .car-brand-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--text-light);
+            margin-bottom: 0.25rem;
+        }
+
+        .car-category {
+            font-size: 0.75rem;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .car-categories-wrapper {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+            align-items: center;
+        }
+
+        .car-specs {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-md);
+            margin-bottom: 1.5rem;
+        }
+
+        .spec-item {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.8rem;
+            color: var(--text-gray);
+            font-weight: 600;
+        }
+
+        .spec-item i {
+            color: var(--primary);
+            font-size: 1rem;
+        }
+
+        .car-footer-price {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            gap: 0.75rem;
+        }
+
+        .price-wrapper {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .price-amount {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #34D399;
+        }
+
+        .price-label {
+            font-size: 0.75rem;
+            color: var(--text-gray);
+        }
+
+        .btn-booking {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.25rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .btn-booking:hover:not(:disabled) {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-booking-locked {
+            background: rgba(99, 102, 241, 0.14);
+            color: #A5B4FC;
+            border: 1px solid rgba(99, 102, 241, 0.35);
+        }
+
+        .btn-booking-locked:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* FOOTER */
+        footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            background: #070A11;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            color: var(--text-gray);
+            font-size: 0.85rem;
+        }
+
+        footer a {
+            color: #818CF8;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* SWEETALERT CUSTOM */
+        .swal-calc-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            margin-top: 1rem;
+        }
+
+        .swal-calc-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.88rem;
+            color: var(--text-gray);
+            margin-bottom: 0.3rem;
+        }
+
+        .swal-calc-total {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 800;
+            color: #34D399;
+            border-top: 1px dashed var(--border-color);
+            padding-top: 0.75rem;
+            margin-top: 0.75rem;
+            font-size: 1rem;
+        }
+
+        .swal-custom-input {
+            width: 100% !important;
+            max-width: 100% !important;
+            height: 44px !important;
+            background: #1F2937 !important;
+            border: 1px solid var(--border-color) !important;
+            color: var(--text-light) !important;
+            border-radius: var(--radius-md) !important;
+            text-align: left;
+            font-size: 0.9rem !important;
+            margin: 0 auto !important;
+            display: block !important;
+            padding: 0 1rem !important;
+        }
+
+        .swal-custom-input:focus {
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25) !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo"><i class="bx bxs-car-battery"></i> DriveNow</a>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link active">Home</a></li>
+                <li><a href="#katalog" class="nav-link">Armada Mobil</a></li>
+            </ul>
+            <div class="nav-auth-group" id="auth-nav-area">
+                <a href="login.html" class="btn-nav-outline">Masuk</a>
+                <a href="login.html?mode=register" class="btn-dashboard">Daftar Akun</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero-wrapper">
+        <header class="hero-section">
+            <div class="hero-content">
+                <div class="hero-pill"><i class="bx bxs-bolt"></i> Sistem Reservasi Armada Real-Time</div>
+                <h1>Jelajahi Perjalananmu<br>dengan <span>Gaya & Kenyamanan</span></h1>
+                <p>Pilih armada terbaik yang telah lolos inspeksi bengkel resmi kami. Masuk ke akun Anda untuk mulai
+                    memilih unit dan memantau penyewaan secara instan.</p>
+                <div class="hero-actions" id="hero-cta-area">
+                    <a href="#katalog" class="btn-cta"><i class="bx bx-car"></i> Lihat Katalog Mobil</a>
+                    <a href="login.html" class="btn-nav-outline" style="padding: 0.92rem 1.75rem; font-size: 0.95rem;">
+                        <i class="bx bx-log-in-circle"></i> Masuk / Daftar
+                    </a>
+                </div>
+                <div class="hero-stats">
+                    <div class="hero-stat-item">
+                        <h4>100%</h4>
+                        <span>Unit Terinspeksi Mekanik</span>
+                    </div>
+                    <div class="hero-stat-item">
+                        <h4>24/7</h4>
+                        <span>Dukungan Live Agen</span>
+                    </div>
+                    <div class="hero-stat-item">
+                        <h4>Instan</h4>
+                        <span>Verifikasi & Booking</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-image-container">
+                <img src="https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&q=80&w=1000"
+                    alt="Armada DriveNow" class="hero-img">
+            </div>
+        </header>
+    </div>
+
+    <section class="catalog-section" id="katalog">
+        <div class="section-header">
+            <h2>Katalog Armada Pilihan</h2>
+            <p>Unit kendaraan bersih, terawat, dan siap jalan menemani mobilitas Anda.</p>
+        </div>
+
+        <div id="guest-banner-container"></div>
+
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="filterKatalog('semua', this)">Semua Armada</button>
+            <button class="filter-btn" onclick="filterKatalog('tersedia', this)">Unit Tersedia</button>
+        </div>
+
+        <div class="cars-grid" id="container-grid-mobil">
+            <p style="text-align: center; color: var(--text-gray); grid-column: 1/-1; padding: 3rem;">Memuat daftar
+                armada dari server...</p>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 DriveNow Car Rental. Seluruh hak cipta dilindungi. &bull; <a href="login-staff.html">Portal Staff
+                &amp; Mekanik</a></p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabaseInit.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        let katalogMobilLokal = [];
+        let activeSessionGlobal = null;
+        let profilPenyewaGlobal = null;
+        let filterAktif = 'semua';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const { data: { session } } = await supabase.auth.getSession();
+                activeSessionGlobal = session;
+
+                if (session) {
+                    const userRole = localStorage.getItem('userRole') || session.user.user_metadata?.role;
+
+                    if (userRole === 'agent') { window.location.replace('dashboard-agen.html'); return; }
+                    if (userRole === 'mekanik') { window.location.replace('dashboard-mekanik.html'); return; }
+
+                    localStorage.setItem('isLoggedIn', 'true');
+                    localStorage.setItem('userRole', 'customer');
+
+                    // Ambil profil penyewa untuk auto-fill NIK saat booking
+                    const { data: profil } = await supabase
+                        .from('penyewa')
+                        .select('nama, nik')
+                        .eq('id', session.user.id)
+                        .single();
+
+                    profilPenyewaGlobal = profil;
+                    const namaTampil = profil?.nama ? profil.nama.split(' ')[0] : session.user.email.split('@')[0];
+
+                    document.getElementById('auth-nav-area').innerHTML = `
+                        <div class="user-badge"><i class="bx bx-user-circle" style="color:var(--primary); font-size:1.1rem;"></i> <span>${namaTampil}</span></div>
+                        <a href="dashboard.html" class="btn-dashboard"><i class="bx bxs-dashboard"></i> Dashboard Saya</a>
+                        <button onclick="logoutDariBeranda()" class="btn-nav-outline" title="Keluar Akun" style="padding: 0.58rem 0.85rem; color:#F87171; border-color:rgba(239,68,68,0.25);">
+                            <i class="bx bx-log-out-circle"></i>
+                        </button>
+                    `;
+
+                    document.getElementById('hero-cta-area').innerHTML = `
+                        <a href="#katalog" class="btn-cta"><i class="bx bx-car"></i> Pilih Mobil Sekarang</a>
+                        <a href="dashboard.html" class="btn-nav-outline" style="padding: 0.92rem 1.75rem; font-size: 0.95rem;">
+                            <i class="bx bx-receipt"></i> Pantau Pesanan Saya
+                        </a>
+                    `;
+                } else {
+                    localStorage.removeItem('isLoggedIn');
+                    localStorage.removeItem('userRole');
+
+                    document.getElementById('guest-banner-container').innerHTML = `
+                        <div class="guest-notice-banner">
+                            <div style="display:flex; align-items:center; gap:0.85rem;">
+                                <i class="bx bxs-lock-alt" style="font-size:1.75rem; color:#818CF8;"></i>
+                                <div>
+                                    <h4 style="font-size:0.95rem; font-weight:800; color:var(--text-light);">Mode Pengunjung (Belum Login)</h4>
+                                    <p style="font-size:0.82rem; color:var(--text-gray);">Anda dapat melihat spesifikasi armada, namun wajib masuk atau daftar akun terlebih dahulu sebelum memilih unit mobil.</p>
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:0.6rem;">
+                                <a href="login.html" class="btn-dashboard">Masuk Sekarang</a>
+                                <a href="login.html?mode=register" class="btn-nav-outline">Daftar Baru</a>
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                console.error('Sesi check warning:', err);
+            }
+
+            fetchKatalogKendaraan();
+        });
+
+        async function logoutDariBeranda() {
+            await supabase.auth.signOut();
+            localStorage.clear();
+            window.location.reload();
+        }
+
+        function filterKatalog(tipe, btnEl) {
+            filterAktif = tipe;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btnEl.classList.add('active');
+            renderKartuMobil();
+        }
+
+        async function fetchKatalogKendaraan() {
+            const gridContainer = document.getElementById('container-grid-mobil');
+            try {
+                const { data: kendaraan, error } = await supabase
+                    .from('kendaraan')
+                    .select('*, unit_kendaraan(*)')
+                    .eq('is_published', true)
+                    .order('id', { ascending: true });
+
+                if (error) throw error;
+                katalogMobilLokal = kendaraan || [];
+                renderKartuMobil();
+            } catch (err) {
+                gridContainer.innerHTML = `<p style="text-align: center; color: #F87171; grid-column: 1/-1; padding: 2rem;">${window.formatSupabaseError(err)}</p>`;
+            }
+        }
+
+        function renderKartuMobil() {
+            const gridContainer = document.getElementById('container-grid-mobil');
+            gridContainer.innerHTML = '';
+
+            let dataTampil = katalogMobilLokal;
+            if (filterAktif === 'tersedia') {
+                dataTampil = katalogMobilLokal.filter(m => {
+                    const ready = m.unit_kendaraan ? m.unit_kendaraan.filter(u => u.status_unit === 'Tersedia') : [];
+                    return ready.length > 0;
+                });
+            }
+
+            if (dataTampil.length === 0) {
+                gridContainer.innerHTML = `<p style="text-align: center; color: var(--text-gray); grid-column: 1/-1; padding: 3rem;">Belum ada armada mobil yang sesuai dengan filter ini.</p>`;
+                return;
+            }
+
+            const sudahLogin = !!activeSessionGlobal;
+
+            dataTampil.forEach(mobil => {
+                const unitReady = mobil.unit_kendaraan ? mobil.unit_kendaraan.filter(u => u.status_unit === 'Tersedia') : [];
+                const jumlahStok = unitReady.length;
+                const apakahHabis = jumlahStok <= 0;
+
+                const textStatus = apakahHabis ? 'Kosong / Maintenance' : 'Tersedia';
+                const badgeColor = apakahHabis
+                    ? 'background:rgba(239,68,68,0.2); color:#FCA5A5; border:1px solid rgba(239,68,68,0.3);'
+                    : 'background:rgba(16,185,129,0.2); color:#6EE7B7; border:1px solid rgba(16,185,129,0.3);';
+
+                const labelStok = apakahHabis
+                    ? `<span style="font-size:0.75rem; color:#F87171; font-weight:700;">Unit Habis</span>`
+                    : `<span style="font-size:0.75rem; color:#34D399; font-weight:700;">Sisa: ${jumlahStok} Unit</span>`;
+
+                const imgSource = mobil.image_url || "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&q=80&w=600";
+
+                let tombolAksiHTML = '';
+                if (apakahHabis) {
+                    tombolAksiHTML = `<button class="btn-booking" disabled style="background:#1F2937; color:#64748B; cursor:not-allowed;">Kosong</button>`;
+                } else if (!sudahLogin) {
+                    tombolAksiHTML = `
+                        <button class="btn-booking btn-booking-locked" onclick="wajibLoginDulu('${mobil.nama_kendaraan.replace(/'/g, "\\'")}')">
+                            <i class="bx bx-lock-alt"></i> Login untuk Sewa
+                        </button>`;
+                } else {
+                    tombolAksiHTML = `
+                        <button class="btn-booking" onclick="persiapanBookingMobil('${mobil.id}')">
+                            <i class="bx bx-calendar-check"></i> Pilih & Sewa
+                        </button>`;
+                }
+
+                const card = document.createElement('div');
+                card.className = 'car-card';
+                card.innerHTML = `
+                    <div class="car-img-box">
+                        <span class="status-badge" style="${badgeColor}">${textStatus}</span>
+                        <img src="${imgSource}" alt="${mobil.nama_kendaraan}">
+                    </div>
+                    <div class="car-info">
+                        <h4 class="car-brand-title">${mobil.nama_kendaraan}</h4>
+                        <div class="car-categories-wrapper">
+                            <span class="car-category">${mobil.jenis || 'Premium'}</span>
+                            ${labelStok}
+                        </div>
+                        <div class="car-specs">
+                            <div class="spec-item"><i class="bx bx-calendar"></i><span>${mobil.tahun_mobil || '2024'}</span></div>
+                            <div class="spec-item"><i class="bx bx-cog"></i><span>${mobil.transmisi || 'AT'}</span></div>
+                            <div class="spec-item"><i class="bx bx-user"></i><span>${mobil.kursi || '5'} Kursi</span></div>
+                        </div>
+                        <div class="car-footer-price">
+                            <div class="price-wrapper">
+                                <span class="price-amount">Rp ${Number(mobil.harga_sewa).toLocaleString('id-ID')}</span>
+                                <span class="price-label">Tarif sewa / hari</span>
+                            </div>
+                            ${tombolAksiHTML}
+                        </div>
+                    </div>
+                `;
+                gridContainer.appendChild(card);
+            });
+        }
+
+        function wajibLoginDulu(namaMobil) {
+            Swal.fire({
+                icon: 'info',
+                title: 'Login Diperlukan',
+                html: `Untuk memilih dan menyewa <strong>${namaMobil}</strong>, silakan masuk ke akun DriveNow Anda terlebih dahulu.<br><span style="font-size:0.85rem; color:#94A3B8;">Belum punya akun? Anda bisa langsung mendaftar gratis dalam 1 menit.</span>`,
+                background: '#111827',
+                color: '#F8FAFC',
+                showCancelButton: true,
+                showDenyButton: true,
+                confirmButtonColor: '#6366F1',
+                denyButtonColor: '#10B981',
+                cancelButtonColor: '#374151',
+                confirmButtonText: '<i class="bx bx-log-in-circle"></i> Masuk Sekarang',
+                denyButtonText: '<i class="bx bx-user-plus"></i> Daftar Akun',
+                cancelButtonText: 'Nanti Saja'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = 'login.html';
+                } else if (result.isDenied) {
+                    window.location.href = 'login.html?mode=register';
+                }
+            });
+        }
+
+        function persiapanBookingMobil(mobilId) {
+            if (!activeSessionGlobal) {
+                window.location.href = 'login.html';
+                return;
+            }
+            const mobilSelected = katalogMobilLokal.find(m => m.id === mobilId);
+            if (mobilSelected) {
+                prosesBookingMobil(mobilSelected);
+            }
+        }
+
+        function prosesBookingMobil(mobil) {
+            const unitTampil = mobil.unit_kendaraan ? mobil.unit_kendaraan.filter(u => u.status_unit === 'Tersedia') : [];
+
+            if (unitTampil.length === 0) {
+                Swal.fire({ icon: 'warning', title: 'Unit Baru Saja Habis', text: 'Maaf, unit kendaraan ini baru saja disewa pelanggan lain.', background: '#111827', color: '#F8FAFC' });
+                return;
+            }
+
+            const opsiWarna = unitTampil.map(u => `<option value="${u.id}">${u.warna} (${u.nomor_plat})</option>`).join('');
+            const nikDefault = profilPenyewaGlobal?.nik || '';
+
+            const hariIni = new Date();
+            hariIni.setMinutes(hariIni.getMinutes() - hariIni.getTimezoneOffset());
+            const defaultTimeStr = hariIni.toISOString().slice(0, 16);
+
+            Swal.fire({
+                title: `Sewa ${mobil.nama_kendaraan}`,
+                background: '#111827',
+                color: '#F8FAFC',
+                showCancelButton: true,
+                confirmButtonColor: '#6366F1',
+                cancelButtonColor: '#374151',
+                confirmButtonText: 'Ajukan Sewa',
+                cancelButtonText: 'Batal',
+                html: `
+                    <div style="margin-bottom:0.85rem; text-align:left;">
+                        <label style="font-size:0.8rem; color:#94A3B8; display:block; margin-bottom:0.25rem;">Nomor KTP (NIK 16 Digit):</label>
+                        <input type="text" id="swal-input-ktp" class="swal-custom-input" value="${nikDefault}" placeholder="16 Digit NIK KTP Anda" maxlength="16">
+                    </div>
+                    <div style="margin-bottom:0.85rem; text-align:left;">
+                        <label style="font-size:0.8rem; color:#94A3B8; display:block; margin-bottom:0.25rem;">Nomor SIM A (12 Digit):</label>
+                        <input type="text" id="swal-input-sim" class="swal-custom-input" placeholder="12 Digit Nomor SIM A Anda" maxlength="12">
+                    </div>
+                    <div style="margin-bottom:0.85rem; text-align:left;">
+                        <label style="font-size:0.8rem; color:#94A3B8; display:block; margin-bottom:0.25rem;">Pilih Varian & Plat Unit:</label>
+                        <select id="swal-input-unit" class="swal-custom-input">${opsiWarna}</select>
+                    </div>
+                    <div style="margin-bottom:0.85rem; text-align:left;">
+                        <label style="font-size:0.8rem; color:#94A3B8; display:block; margin-bottom:0.25rem;">Lokasi Pengambilan (Pickup):</label>
+                        <input type="text" id="swal-input-lokasi-pickup" class="swal-custom-input" value="Kantor Pusat DriveNow">
+                    </div>
+                    <div style="margin-bottom:0.85rem; text-align:left;">
+                        <label style="font-size:0.8rem; color:#94A3B8; display:block; margin-bottom:0.25rem;">Lokasi Pengembalian (Drop-off):</label>
+                        <input type="text" id="swal-input-lokasi-dropoff" class="swal-custom-input" value="Kantor Pusat DriveNow">
+                    </div>
+                    <div style="margin-bottom:0.85rem; text-align:left;">
+                        <label style="font-size:0.8rem; color:#94A3B8; display:block; margin-bottom:0.25rem;">Waktu Pengambilan (Pickup Time):</label>
+                        <input type="datetime-local" id="swal-input-waktu-pickup" class="swal-custom-input" value="${defaultTimeStr}">
+                    </div>
+                    <div style="margin-bottom:0.85rem; text-align:left;">
+                        <label style="font-size:0.8rem; color:#94A3B8; display:block; margin-bottom:0.25rem;">Durasi Rental (Hari):</label>
+                        <input type="number" id="swal-input-hari" class="swal-custom-input" value="1" min="1">
+                    </div>
+                    <div class="swal-calc-box">
+                        <div class="swal-calc-row"><span>Batas Waktu Kembali:</span><span id="swal-txt-deadline" style="color: #38BDF8; font-weight:700;">-</span></div>
+                        <div class="swal-calc-row"><span>Total Durasi:</span><span id="swal-txt-durasi" style="color: #F8FAFC;">1 Hari (24 Jam)</span></div>
+                        <div class="swal-calc-total"><span>Total Bayar:</span><span id="swal-txt-total">Rp ${Number(mobil.harga_sewa).toLocaleString('id-ID')}</span></div>
+                    </div>
+                `,
+                didOpen: () => {
+                    const inputHari = document.getElementById('swal-input-hari');
+                    const inputWaktuPickup = document.getElementById('swal-input-waktu-pickup');
+                    const txtDeadline = document.getElementById('swal-txt-deadline');
+                    const txtDurasi = document.getElementById('swal-txt-durasi');
+                    const txtTotal = document.getElementById('swal-txt-total');
+
+                    function kalkulasiUlangSistemWaktu() {
+                        let hari = parseInt(inputHari.value) || 1;
+                        if (hari < 1) hari = 1;
+
+                        const pickupTimeVal = inputWaktuPickup.value;
+                        if (pickupTimeVal) {
+                            const datePickup = new Date(pickupTimeVal);
+                            const dateKembali = new Date(datePickup.getTime() + (hari * 24 * 60 * 60 * 1000));
+
+                            txtDeadline.innerText = dateKembali.toLocaleString('id-ID', {
+                                day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+                            });
+                        }
+                        txtDurasi.innerText = `${hari} Hari (${hari * 24} Jam)`;
+                        txtTotal.innerText = `Rp ${(hari * mobil.harga_sewa).toLocaleString('id-ID')}`;
+                    }
+
+                    inputHari.addEventListener('input', kalkulasiUlangSistemWaktu);
+                    inputWaktuPickup.addEventListener('change', kalkulasiUlangSistemWaktu);
+                    kalkulasiUlangSistemWaktu();
+                },
+                preConfirm: () => {
+                    const ktp = document.getElementById('swal-input-ktp').value.trim();
+                    const sim = document.getElementById('swal-input-sim').value.trim();
+                    const idUnitSelected = document.getElementById('swal-input-unit').value;
+                    const lokasiPickup = document.getElementById('swal-input-lokasi-pickup').value.trim();
+                    const lokasiDropoff = document.getElementById('swal-input-lokasi-dropoff').value.trim();
+                    const waktuPickup = document.getElementById('swal-input-waktu-pickup').value;
+                    const hari = parseInt(document.getElementById('swal-input-hari').value);
+
+                    if (!/^\d{16}$/.test(ktp)) { Swal.showValidationMessage('NIK KTP wajib terdiri dari tepat 16 digit angka.'); return false; }
+                    if (!/^\d{12}$/.test(sim)) { Swal.showValidationMessage('Nomor SIM A wajib terdiri dari tepat 12 digit angka.'); return false; }
+                    if (!idUnitSelected) { Swal.showValidationMessage('Varian unit tidak valid atau sedang kosong.'); return false; }
+                    if (!lokasiPickup) { Swal.showValidationMessage('Lokasi pengambilan wajib diisi.'); return false; }
+                    if (!lokasiDropoff) { Swal.showValidationMessage('Lokasi pengembalian wajib diisi.'); return false; }
+                    if (!waktuPickup) { Swal.showValidationMessage('Silakan pilih jam & tanggal pickup.'); return false; }
+                    if (isNaN(hari) || hari < 1) { Swal.showValidationMessage('Durasi sewa minimal 1 hari.'); return false; }
+
+                    const tPickup = new Date(waktuPickup);
+                    const tKembali = new Date(tPickup.getTime() + (hari * 24 * 60 * 60 * 1000));
+
+                    return {
+                        hari, nomorKtp: ktp, nomorSim: sim, idUnit: idUnitSelected,
+                        lokasiPickup, lokasiDropoff,
+                        waktuPickup: tPickup.toISOString(),
+                        waktuKembali: tKembali.toISOString()
+                    };
+                }
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    const { hari, nomorKtp, nomorSim, idUnit, lokasiPickup, lokasiDropoff, waktuPickup, waktuKembali } = result.value;
+
+                    Swal.fire({ title: 'Memproses Order...', background: '#111827', color: '#F8FAFC', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
+
+                    try {
+                        const { error: errorTransaksi } = await supabase.from('transaksi').insert([{
+                            id_penyewa: activeSessionGlobal.user.id,
+                            id_kendaraan: mobil.id,
+                            id_unit: idUnit,
+                            lama_sewa: hari,
+                            total_bayar: hari * mobil.harga_sewa,
+                            nomor_ktp: nomorKtp,
+                            nomor_sim: nomorSim,
+                            lokasi_pickup: lokasiPickup,
+                            lokasi_dropoff: lokasiDropoff,
+                            waktu_pickup: waktuPickup,
+                            waktu_kembali: waktuKembali,
+                            tanggal_sewa: new Date().toISOString(),
+                            status_sewa: 'Pengajuan',
+                            status_verifikasi_dokumen: 'Menunggu Review'
+                        }]);
+
+                        if (errorTransaksi) throw errorTransaksi;
+
+                        const { error: errorLock } = await supabase.from('unit_kendaraan')
+                            .update({ status_unit: 'Disewa' })
+                            .eq('id', idUnit);
+
+                        if (errorLock) throw errorLock;
+
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Pemesanan Berhasil!',
+                            text: 'Unit telah dikunci dan masuk antrean verifikasi Agen.',
+                            background: '#111827',
+                            color: '#F8FAFC',
+                            confirmButtonColor: '#6366F1'
+                        }).then(() => window.location.href = 'dashboard.html');
+                    } catch (err) {
+                        Swal.fire({ icon: 'error', title: 'Gagal Mengajukan', text: window.formatSupabaseError(err), background: '#111827', color: '#F8FAFC' });
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Validasi Agen - DriveNow Otoritas</title>
+    <script>
+        window.addEventListener('pageshow', function () {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            const userRole = localStorage.getItem('userRole');
+            if (isLoggedIn !== 'true' || userRole !== 'agent') {
+                window.location.replace('login-staff.html');
+            }
+        });
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary: #6366F1;
+            --primary-light: rgba(99, 102, 241, 0.12);
+            --primary-dark: #4F46E5;
+            --bg-dark: #090D16;
+            --bg-card: #111827;
+            --bg-input: #1F2937;
+            --text-light: #F8FAFC;
+            --text-gray: #94A3B8;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #38BDF8;
+            --border-color: #374151;
+            --shadow-soft: 0 12px 40px -12px rgba(0, 0, 0, 0.6);
+            --radius-lg: 1.25rem;
+            --radius-md: 0.85rem;
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            display: flex;
+            min-height: 100vh;
+            letter-spacing: -0.01em;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: var(--bg-card);
+            padding: 2.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: fixed;
+            height: 100vh;
+            border-right: 1px solid var(--border-color);
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            font-size: 1.35rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            margin-bottom: 3rem;
+            color: var(--text-light);
+        }
+
+        .sidebar-brand i {
+            color: var(--primary);
+            filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.6));
+        }
+
+        .menu-items {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .menu-link {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.9rem 1.25rem;
+            color: var(--text-gray);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border-radius: var(--radius-md);
+            transition: var(--transition);
+        }
+
+        .menu-link:hover,
+        .menu-link.active {
+            background: var(--primary-light);
+            color: white;
+        }
+
+        .menu-link.active i {
+            color: var(--primary);
+        }
+
+        .btn-logout {
+            background: rgba(239, 68, 68, 0.08);
+            color: #F87171;
+            border: 1px solid rgba(239, 68, 68, 0.15);
+            padding: 0.85rem;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        .btn-logout:hover {
+            background: #EF4444;
+            color: white;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 3rem;
+            overflow-y: auto;
+        }
+
+        .page-header {
+            margin-bottom: 2.5rem;
+        }
+
+        .page-header h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.35rem;
+        }
+
+        .page-header p {
+            color: var(--text-gray);
+            font-size: 1rem;
+        }
+
+        .section-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.75rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .btn-export-excel {
+            background: rgba(16, 185, 129, 0.1);
+            color: #34D399;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            padding: 0.65rem 1.25rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .btn-export-excel:hover {
+            background: var(--success);
+            color: var(--bg-dark);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stat-info h4 {
+            color: var(--text-gray);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+        }
+
+        .stat-info p {
+            margin-top: 0.35rem;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-light);
+        }
+
+        .stat-icon {
+            font-size: 1.75rem;
+            padding: 0.65rem;
+            border-radius: var(--radius-md);
+            background: var(--bg-input);
+        }
+
+        .panel-section {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            margin-bottom: 2rem;
+            display: none;
+        }
+
+        .panel-section.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 1.1rem 1.25rem;
+            font-weight: 700;
+            color: var(--text-gray);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 1.1rem 1.25rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            font-size: 0.95rem;
+            color: rgba(248, 250, 252, 0.9);
+        }
+
+        .badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .badge-waiting {
+            background: rgba(245, 158, 11, 0.12);
+            color: #F59E0B;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .badge-checking {
+            background: rgba(14, 165, 233, 0.12);
+            color: #38BDF8;
+            border: 1px solid rgba(14, 165, 233, 0.2);
+        }
+
+        .badge-approved {
+            background: rgba(16, 185, 129, 0.12);
+            color: #34D399;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .badge-rejected {
+            background: rgba(239, 68, 68, 0.12);
+            color: #F87171;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            border: none;
+            padding: 0.45rem 0.85rem;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            transition: var(--transition);
+        }
+
+        .btn-approve {
+            background: var(--success);
+            color: var(--bg-dark);
+        }
+
+        .btn-approve:hover:not(:disabled) {
+            background: #2bbd88;
+        }
+
+        .btn-reject {
+            background: rgba(239, 68, 68, 0.15);
+            color: #F87171;
+            border: 1px solid rgba(239, 68, 68, 0.1);
+        }
+
+        .btn-reject:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-view {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-warn {
+            background: rgba(245, 158, 11, 0.15);
+            color: #F59E0B;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .chat-mode-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.85rem;
+            background: var(--bg-card);
+            padding: 0.3rem;
+            border-radius: 0.65rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .chat-mode-btn {
+            flex: 1;
+            padding: 0.45rem;
+            border: none;
+            border-radius: 0.45rem;
+            background: transparent;
+            color: var(--text-gray);
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .chat-mode-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .chat-box-layout {
+            display: flex;
+            height: 600px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            margin-top: 1.25rem;
+        }
+
+        .chat-sidebar-users {
+            width: 320px;
+            border-right: 1px solid var(--border-color);
+            background: #0b0f19;
+            overflow-y: auto;
+            padding: 1.25rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .user-chat-item {
+            width: 100%;
+            text-align: left;
+            padding: 1rem 1.15rem;
+            background: rgba(31, 41, 55, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            color: var(--text-gray);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            transition: var(--transition);
+        }
+
+        .user-chat-item:hover {
+            background: rgba(31, 41, 55, 0.8);
+            color: var(--text-light);
+        }
+
+        .user-chat-item.active {
+            background: var(--primary-light);
+            color: white;
+            border-color: rgba(99, 102, 241, 0.45);
+        }
+
+        .chat-main-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #0f1423;
+        }
+
+        #konten-chat {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            background: #090c15;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .chat-input-footer {
+            padding: 1.25rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 0.85rem;
+            background: #111827;
+            align-items: center;
+        }
+
+        .chat-input-footer input {
+            flex: 1;
+            padding: 0.9rem 1.25rem;
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            outline: none;
+            background: var(--bg-dark);
+            color: white;
+            font-size: 0.95rem;
+        }
+
+        .chat-input-footer input:focus {
+            border-color: var(--primary);
+        }
+
+        .chat-input-footer button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            font-size: 1.15rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-input-footer button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .system-badge {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 800;
+            margin-top: 3px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <div>
+            <div class="sidebar-brand"><i class="bx bxs-shield-quarter"></i> DriveNow Agen</div>
+            <ul class="menu-items">
+                <li><a href="#" class="menu-link active" onclick="switchPanel('antrean', this)"><i
+                            class="bx bx-list-check"></i> Verifikasi Sewa</a></li>
+                <li><a href="#" class="menu-link" onclick="switchPanel('mobil', this)"><i class="bx bx-car"></i> Master
+                        Mobil Mekanik</a></li>
+                <li><a href="#" class="menu-link" onclick="switchPanel('pelanggan', this)"><i class="bx bx-group"></i>
+                        Data Pelanggan</a></li>
+                <li><a href="#" class="menu-link" onclick="switchPanel('chat', this)"><i class="bx bx-chat"></i> Live
+                        Chat Support</a></li>
+            </ul>
+        </div>
+        <button class="btn-logout" onclick="handleLogout()"><i class="bx bx-log-out-circle"></i> Keluar Panel</button>
+    </div>
+
+    <div class="main-content">
+        <div class="page-header">
+            <h2 id="agent-welcome">Panel Kontrol Validasi</h2>
+            <p>Otorisasi berkas pengajuan sewa armada dan pemantauan akun penyewa aktif secara tersentralisasi.</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card" style="border-bottom: 4px solid #F59E0B;">
+                <div class="stat-info">
+                    <h4>Perlu Otorisasi</h4>
+                    <p id="count-waiting">0</p>
+                </div>
+                <i class="bx bx-time-five stat-icon" style="color:#F59E0B;"></i>
+            </div>
+            <div class="stat-card" style="border-bottom: 4px solid #38BDF8;">
+                <div class="stat-info">
+                    <h4>Perlu Cek Bukti</h4>
+                    <p id="count-checking">0</p>
+                </div>
+                <i class="bx bx-image-alt stat-icon" style="color:#38BDF8;"></i>
+            </div>
+            <div class="stat-card" style="border-bottom: 4px solid #10B981;">
+                <div class="stat-info">
+                    <h4>Total Selesai</h4>
+                    <p id="count-done">0</p>
+                </div>
+                <i class="bx bx-check-double stat-icon" style="color:#10B981;"></i>
+            </div>
+        </div>
+
+        <!-- ANTRIAN VERIFIKASI -->
+        <div id="panel-antrean" class="panel-section active">
+            <div class="section-header-flex">
+                <h3 class="section-title"><i class="bx bx-time-five" style="color:var(--primary);"></i> Antrean
+                    Persetujuan Berkas</h3>
+                <button class="btn-export-excel"
+                    onclick="eksporTabelKeExcel('table-transaksi', 'Antrean_Transaksi_Agen')"><i
+                        class="bx bx-download"></i> Ekspor Excel</button>
+            </div>
+            <div class="table-responsive">
+                <table id="table-transaksi">
+                    <thead>
+                        <tr>
+                            <th>Nota ID</th>
+                            <th>Pelanggan</th>
+                            <th>Kendaraan</th>
+                            <th>No KTP (Form)</th>
+                            <th>No SIM (Form)</th>
+                            <th>Total Bayar</th>
+                            <th>Status Berkas</th>
+                            <th>Tindakan Otoritas</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-transaksi">
+                        <tr>
+                            <td colspan="8" style="text-align:center; color:var(--text-gray); padding:2rem;">Memuat
+                                berkas antrean database...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- MASTER MOBIL MEKANIK -->
+        <div id="panel-mobil" class="panel-section">
+            <div class="section-header-flex">
+                <h3 class="section-title"><i class="bx bx-car" style="color:var(--primary);"></i> Pemantauan Mobil &amp;
+                    Publikasi Pasar</h3>
+                <button class="btn-export-excel"
+                    onclick="eksporTabelKeExcel('table-mobil-mekanik', 'Master_Mobil_Mekanik')"><i
+                        class="bx bx-download"></i> Ekspor Excel</button>
+            </div>
+            <div class="table-responsive">
+                <table id="table-mobil-mekanik">
+                    <thead>
+                        <tr>
+                            <th>ID Unit</th>
+                            <th>Nama Kendaraan</th>
+                            <th>Nomor Plat Unit</th>
+                            <th>Varian Warna</th>
+                            <th>Status Operasional</th>
+                            <th>Diagnosis Mekanik</th>
+                            <th>Status Pemasaran</th>
+                            <th>Aksi Agen</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-mobil-mekanik">
+                        <tr>
+                            <td colspan="8" style="text-align:center; color:var(--text-gray); padding:2rem;">Memuat data
+                                armada mekanik...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- DATA PELANGGAN -->
+        <div id="panel-pelanggan" class="panel-section">
+            <div class="section-header-flex">
+                <h3 class="section-title"><i class="bx bx-group" style="color:var(--primary);"></i> Database Master
+                    Pelanggan</h3>
+                <button class="btn-export-excel"
+                    onclick="eksporTabelKeExcel('table-pelanggan', 'Database_Master_Pelanggan')"><i
+                        class="bx bx-download"></i> Ekspor Excel</button>
+            </div>
+            <div class="table-responsive">
+                <table id="table-pelanggan">
+                    <thead>
+                        <tr>
+                            <th>Nama Lengkap</th>
+                            <th>NIK Administrasi</th>
+                            <th>No HP / WhatsApp</th>
+                            <th>Alamat Rumah</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-pelanggan">
+                        <tr>
+                            <td colspan="4" style="text-align:center; color:var(--text-gray); padding:2rem;">Memuat
+                                daftar akun pengguna...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- LIVE CHAT -->
+        <div id="panel-chat" class="panel-section">
+            <h3 class="section-title"><i class="bx bx-chat" style="color:var(--primary);"></i> Ruang Obrolan Pelanggan
+                &amp; Koordinasi Mekanik</h3>
+            <div class="chat-box-layout">
+                <div class="chat-sidebar-users">
+                    <div class="chat-mode-tabs">
+                        <button type="button" id="tab-chat-pelanggan" class="chat-mode-btn active"
+                            onclick="gantiKategoriChat('pelanggan')">Tiket Pelanggan</button>
+                        <button type="button" id="tab-chat-mekanik" class="chat-mode-btn"
+                            onclick="gantiKategoriChat('mekanik')">Tim Mekanik</button>
+                    </div>
+                    <div id="list-user-target" style="display:flex; flex-direction:column; gap:0.5rem;">
+                        <p style="font-size:0.85rem; color:var(--text-gray);">Memuat daftar percakapan...</p>
+                    </div>
+                </div>
+                <div class="chat-main-area">
+                    <div id="konten-chat">
+                        <div style="text-align: center; margin-top: 11rem; color: var(--text-gray);">
+                            <i class="bx bx-conversation"
+                                style="font-size: 3.5rem; color: rgba(255,255,255,0.08); margin-bottom: 1rem; display:block;"></i>
+                            <p style="font-size: 0.95rem;">Silakan pilih salah satu tiket pelanggan atau kontak mekanik
+                                di sebelah kiri.</p>
+                        </div>
+                    </div>
+                    <div class="chat-input-footer">
+                        <input type="text" id="input-pesan" placeholder="Pilih kontak chat terlebih dahulu..." disabled>
+                        <button id="btn-kirim" disabled><i class="bx bxs-send"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabaseInit.js"></script>
+    <script src="js/chat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        let currentAgentId = "";
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const { data: { session } } = await supabase.auth.getSession();
+
+            if (!session) { localStorage.clear(); window.location.replace('login-staff.html'); return; }
+
+            const userRole = localStorage.getItem('userRole') || session.user.user_metadata?.role;
+            if (userRole !== 'agent') {
+                localStorage.clear(); await supabase.auth.signOut();
+                window.location.replace('login-staff.html'); return;
+            }
+
+            currentAgentId = session.user.id;
+            document.getElementById('agent-welcome').innerText = `Panel Agen Admin: ${session.user.email.split('@')[0]}`;
+
+            fetchAntreanTransaksi();
+            fetchMobilMekanik();
+            fetchDataPelanggan();
+            fetchRuangChatAktif();
+        });
+
+        function switchPanel(panelName, element) {
+            document.querySelectorAll('.panel-section').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.menu-link').forEach(l => l.classList.remove('active'));
+            document.getElementById(`panel-${panelName}`).classList.add('active');
+            element.classList.add('active');
+        }
+
+        function gantiKategoriChat(kategori) {
+            document.getElementById('tab-chat-pelanggan').classList.toggle('active', kategori === 'pelanggan');
+            document.getElementById('tab-chat-mekanik').classList.toggle('active', kategori === 'mekanik');
+
+            if (kategori === 'pelanggan') {
+                fetchRuangChatAktif();
+            } else {
+                fetchRuangChatMekanik();
+            }
+        }
+
+        function eksporTabelKeExcel(idTabel, namaFile) {
+            const table = document.getElementById(idTabel);
+            if (!table) return;
+            const workbook = XLSX.utils.table_to_book(table, { sheet: "Laporan Validasi Agen" });
+            XLSX.writeFile(workbook, `${namaFile}_Otoritas_${new Date().toISOString().slice(0, 10)}.xlsx`);
+        }
+
+        async function lepasKunciUnitSpesifik(itemTransaksi) {
+            if (itemTransaksi.id_unit) {
+                await supabase.from('unit_kendaraan').update({ status_unit: 'Tersedia' }).eq('id', itemTransaksi.id_unit);
+            }
+        }
+
+        async function fetchAntreanTransaksi() {
+            const tableBody = document.getElementById('tbody-transaksi');
+            try {
+                const { data: transaksi, error } = await supabase
+                    .from('transaksi')
+                    .select(`id, id_penyewa, id_kendaraan, id_unit, tanggal_sewa, created_at, lama_sewa, total_bayar, status_sewa, bukti_bayar, nomor_ktp, nomor_sim, penyewa ( nama, nik ), kendaraan ( nama_kendaraan )`)
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                const waitingCount = transaksi.filter(t => t.status_sewa === 'Menunggu Konfirmasi' || t.status_sewa === 'Pengajuan').length;
+                const checkingCount = transaksi.filter(t => t.status_sewa === 'Menunggu Verifikasi').length;
+                const doneCount = transaksi.filter(t => ['Lunas', 'Diverifikasi Agen', 'Ditolak', 'Bukti Ditolak', 'KTP Tidak Valid'].includes(t.status_sewa)).length;
+
+                document.getElementById('count-waiting').innerText = waitingCount;
+                document.getElementById('count-checking').innerText = checkingCount;
+                document.getElementById('count-done').innerText = doneCount;
+
+                if (!transaksi || transaksi.length === 0) {
+                    tableBody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-gray); padding:2rem;">Tidak ada antrean transaksi sewa saat ini.</td></tr>`;
+                    return;
+                }
+
+                tableBody.innerHTML = '';
+                transaksi.forEach(item => {
+                    const namaUser = item.penyewa ? item.penyewa.nama : 'Penyewa Umum';
+                    const nikProfilAsli = item.penyewa && item.penyewa.nik ? item.penyewa.nik.trim() : '';
+                    const nikInputBooking = item.nomor_ktp ? item.nomor_ktp.trim() : '';
+                    const namaMobil = item.kendaraan ? item.kendaraan.nama_kendaraan : 'Unit';
+                    const statusText = item.status_sewa || 'Pengajuan';
+                    const statusLower = statusText.toLowerCase().trim();
+
+                    const apakahKtpBeda = (nikProfilAsli && nikInputBooking && nikProfilAsli !== nikInputBooking);
+                    let statusClass = 'badge-waiting'; let statusLabelText = statusText;
+
+                    if (statusLower === 'menunggu verifikasi') { statusClass = 'badge-checking'; statusLabelText = 'Periksa Mutasi'; }
+                    else if (statusLower === 'diverifikasi agen' || statusLower === 'lunas') { statusClass = 'badge-approved'; statusLabelText = statusLower === 'lunas' ? 'Lunas' : 'Berkas OK'; }
+                    else if (['ditolak', 'bukti ditolak', 'ktp tidak valid'].includes(statusLower)) {
+                        statusClass = 'badge-rejected';
+                        if (statusLower === 'bukti ditolak') statusLabelText = 'Bukti Salah';
+                        else if (statusLower === 'ktp tidak valid') statusLabelText = 'KTP Ditolak';
+                        else statusLabelText = 'Ditolak';
+                    }
+
+                    const autoBadgeKtp = apakahKtpBeda
+                        ? `<span class="system-badge" style="color:var(--danger);"><i class="bx bx-error-circle"></i> BEDA DENGAN PROFIL (${nikProfilAsli})</span>`
+                        : `<span class="system-badge" style="color:#10B981;"><i class="bx bx-check-shield"></i> Valid &amp; Cocok</span>`;
+                    const autoBadgeSim = item.nomor_sim ? `<span class="system-badge" style="color:#38BDF8;"><i class="bx bx-check-shield"></i> 12-Digit OK</span>` : '';
+
+                    const stringData = encodeURIComponent(JSON.stringify(item));
+                    const row = document.createElement('tr');
+
+                    let actionColumnContent = '';
+                    if (statusLower === 'menunggu konfirmasi' || statusLower === 'pengajuan') {
+                        actionColumnContent = `
+                            <div class="action-btns">
+                                <button class="btn-action btn-approve" onclick="updateStatusTransaksi('${stringData}', 'Diverifikasi Agen')" ${apakahKtpBeda ? 'disabled style="background:#374151; color:#94A3B8; cursor:not-allowed;"' : ''}><i class="bx bx-check"></i> Setujui</button>
+                                <button class="btn-action btn-reject" onclick="tolakKtpIdentitasKonsumen('${stringData}')"><i class="bx bx-x"></i> Tolak KTP</button>
+                            </div>`;
+                    } else if (statusLower === 'menunggu verifikasi') {
+                        actionColumnContent = `
+                            <div class="action-btns">
+                                <button class="btn-action btn-view" onclick="lihatBuktiTransfer('${item.bukti_bayar}', '${stringData}')"><i class="bx bx-image-alt"></i> Cek Bukti</button>
+                                <button class="btn-action btn-warn" onclick="mintaBuktiUlang('${stringData}')"><i class="bx bx-refresh"></i> Tolak Bukti</button>
+                            </div>`;
+                    } else {
+                        actionColumnContent = `<span style="font-size:0.85rem; color:var(--success); font-weight:700;"><i class="bx bx-check-double"></i> Selesai</span>`;
+                    }
+
+                    const acuanWaktu = item.created_at || item.tanggal_sewa;
+                    const tglOrderStr = acuanWaktu ? new Date(acuanWaktu).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-';
+
+                    row.innerHTML = `
+                        <td><strong>#TRX-${String(item.id).slice(0, 8)}</strong><br><span style="font-size:0.72rem; color:var(--text-gray); font-weight:600;"><i class="bx bx-calendar"></i> ${tglOrderStr}</span></td>
+                        <td>${namaUser}</td><td><strong>${namaMobil}</strong></td>
+                        <td style="font-family:monospace;">${item.nomor_ktp || '-'} ${autoBadgeKtp}</td>
+                        <td style="font-family:monospace;">${item.nomor_sim || '-'} ${autoBadgeSim}</td>
+                        <td><strong style="color:#34D399;">Rp ${Number(item.total_bayar).toLocaleString('id-ID')}</strong></td>
+                        <td><span class="badge ${statusClass}">${statusLabelText}</span></td><td>${actionColumnContent}</td>`;
+                    tableBody.appendChild(row);
+                });
+            } catch (err) { console.error(err); }
+        }
+
+        async function fetchRuangChatMekanik() {
+            const listTarget = document.getElementById('list-user-target');
+            try {
+                const { data: mekanikList, error } = await supabase
+                    .from('profil_staff')
+                    .select('id, nama, role')
+                    .eq('role', 'mekanik');
+
+                if (error) throw error;
+                listTarget.innerHTML = '';
+
+                if (!mekanikList || mekanikList.length === 0) {
+                    listTarget.innerHTML = `<p style="font-size:0.85rem; color:var(--text-gray); padding:1rem; text-align:center;">Tidak ada akun Mekanik terdaftar.</p>`;
+                    return;
+                }
+
+                mekanikList.forEach(mek => {
+                    const itemBtn = document.createElement('button');
+                    itemBtn.className = 'user-chat-item';
+                    itemBtn.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                            <span style="font-size:0.7rem; background:rgba(245, 158, 11, 0.18); padding:2px 8px; border-radius:50px; color:#FBBF24; font-weight:700;">MEKANIK HUB</span>
+                            <span style="font-size:0.68rem; color:#10B981;">● Bengkel</span>
+                        </div>
+                        <div style="font-size: 0.95rem; font-weight: 700; color: var(--text-light);">${mek.nama || 'Mekanik Bengkel'}</div>
+                        <div style="font-size:0.72rem; color:#38BDF8; display:flex; align-items:center; gap:4px;">
+                            <i class="bx bx-wrench"></i> Buka obrolan workshop
+                        </div>`;
+
+                    itemBtn.addEventListener('click', () => {
+                        document.querySelectorAll('.user-chat-item').forEach(btn => btn.classList.remove('active'));
+                        itemBtn.classList.add('active');
+
+                        document.getElementById('input-pesan').removeAttribute('disabled');
+                        document.getElementById('input-pesan').placeholder = `Kirim pesan koordinasi ke ${mek.nama || 'Mekanik'}...`;
+                        document.getElementById('btn-kirim').removeAttribute('disabled');
+
+                        inisialisasiFiturChat(currentAgentId, mek.id, null, null);
+                    });
+
+                    listTarget.appendChild(itemBtn);
+                });
+            } catch (err) {
+                listTarget.innerHTML = `<p style="font-size:0.85rem; color:var(--danger); padding:1rem;">Gagal memuat: ${err.message}</p>`;
+            }
+        }
+
+        async function fetchRuangChatAktif() {
+            const listTarget = document.getElementById('list-user-target');
+            try {
+                const { data: trxList, error } = await supabase
+                    .from('transaksi')
+                    .select(`id, id_penyewa, created_at, penyewa ( nama )`)
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+                listTarget.innerHTML = '';
+
+                if (!trxList || trxList.length === 0) {
+                    listTarget.innerHTML = `<p style="font-size:0.85rem; color:var(--text-gray); padding:1rem; text-align:center;">Tidak ada room chat pemesanan aktif.</p>`;
+                    return;
+                }
+
+                trxList.forEach(trx => {
+                    const namaUser = trx.penyewa ? trx.penyewa.nama : 'Penyewa Umum';
+                    const tglInput = trx.created_at ? new Date(trx.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+
+                    const itemTrx = document.createElement('button');
+                    itemTrx.className = 'user-chat-item';
+                    itemTrx.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                            <span style="font-size:0.7rem; background:rgba(99, 102, 241, 0.2); padding:2px 8px; border-radius:50px; color:#818cf8; font-weight:700;">#ID-${String(trx.id).slice(0, 8)}</span>
+                            <span style="font-size:0.68rem; color:var(--text-gray); font-weight:500;">${tglInput}</span>
+                        </div>
+                        <div style="font-size: 0.95rem; font-weight: 700; color: var(--text-light);">${namaUser}</div>
+                        <div style="font-size:0.72rem; color:#38BDF8; display:flex; align-items:center; gap:4px;">
+                            <i class="bx bx-message-square-dots"></i> Buka obrolan transaksi
+                        </div>`;
+
+                    itemTrx.addEventListener('click', () => {
+                        document.querySelectorAll('.user-chat-item').forEach(btn => btn.classList.remove('active'));
+                        itemTrx.classList.add('active');
+
+                        document.getElementById('input-pesan').removeAttribute('disabled');
+                        document.getElementById('input-pesan').placeholder = `Balas bantuan tiket #${String(trx.id).slice(0, 8)}...`;
+                        document.getElementById('btn-kirim').removeAttribute('disabled');
+
+                        inisialisasiFiturChat(currentAgentId, trx.id_penyewa, trx.id, null);
+                    });
+
+                    listTarget.appendChild(itemTrx);
+                });
+            } catch (err) {
+                listTarget.innerHTML = `<p style="font-size:0.85rem; color:var(--danger); padding:1rem;">Gagal memuat: ${err.message}</p>`;
+            }
+        }
+
+        async function tolakKtpIdentitasKonsumen(encodedData) {
+            const itemTransaksi = JSON.parse(decodeURIComponent(encodedData));
+            Swal.fire({
+                title: 'Tolak Berkas Identitas?',
+                text: 'Ubah status ke "KTP Tidak Valid" dan kembalikan unit spesifik ini ke status Tersedia?',
+                icon: 'warning',
+                background: '#111827',
+                color: '#F8FAFC',
+                showCancelButton: true,
+                confirmButtonColor: '#EF4444',
+                confirmButtonText: 'Ya, Tolak KTP'
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    try {
+                        await supabase.from('transaksi').update({ status_sewa: 'KTP Tidak Valid' }).eq('id', itemTransaksi.id);
+                        await lepasKunciUnitSpesifik(itemTransaksi);
+                        Swal.fire({ title: 'KTP Ditolak!', text: 'Notifikasi terkirim ke pelanggan.', icon: 'success', background: '#111827', color: '#F8FAFC' });
+                        fetchAntreanTransaksi(); fetchMobilMekanik();
+                    } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+                }
+            });
+        }
+
+        function lihatBuktiTransfer(urlBukti, stringData) {
+            if (!urlBukti || urlBukti === 'null') {
+                Swal.fire({ title: 'Berkas Kosong', text: 'User belum mengunggah berkas.', icon: 'warning', background: '#111827', color: '#F8FAFC' });
+                return;
+            }
+            Swal.fire({
+                title: 'Validasi Pembayaran',
+                imageUrl: urlBukti,
+                imageAlt: 'Bukti Transfer',
+                background: '#111827',
+                color: '#F8FAFC',
+                showCancelButton: true,
+                showDenyButton: true,
+                confirmButtonColor: '#10B981',
+                denyButtonColor: '#EF4444',
+                confirmButtonText: 'Konfirmasi Lunas',
+                denyButtonText: 'Tolak Bukti'
+            }).then((result) => {
+                if (result.isConfirmed) updateStatusTransaksi(stringData, 'Lunas');
+                else if (result.isDenied) updateStatusTransaksi(stringData, 'Bukti Ditolak');
+            });
+        }
+
+        async function updateStatusTransaksi(encodedData, statusBaru) {
+            try {
+                const itemTransaksi = JSON.parse(decodeURIComponent(encodedData));
+                const { error } = await supabase.from('transaksi').update({ status_sewa: statusBaru }).eq('id', itemTransaksi.id);
+                if (error) throw error;
+
+                if (statusBaru === 'Ditolak' || statusBaru === 'Bukti Ditolak') {
+                    await lepasKunciUnitSpesifik(itemTransaksi);
+                }
+                Swal.fire({ icon: 'success', title: 'Otorisasi Berhasil!', background: '#111827', color: '#F8FAFC', timer: 1400, showConfirmButton: false });
+                fetchAntreanTransaksi(); fetchMobilMekanik();
+            } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+        }
+
+        async function mintaBuktiUlang(encodedData) {
+            try {
+                const itemTransaksi = JSON.parse(decodeURIComponent(encodedData));
+                await supabase.from('transaksi').update({ status_sewa: 'Bukti Ditolak' }).eq('id', itemTransaksi.id);
+                await lepasKunciUnitSpesifik(itemTransaksi);
+                Swal.fire({ title: 'Bukti Ditolak', text: 'Permintaan unggah ulang terkirim.', icon: 'success', background: '#111827', color: '#F8FAFC' });
+                fetchAntreanTransaksi(); fetchMobilMekanik();
+            } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+        }
+
+        async function togglePublikasiMobil(idKendaraan, statusSaatIni) {
+            try {
+                await supabase.from('kendaraan').update({ is_published: !statusSaatIni }).eq('id', idKendaraan);
+                Swal.fire({ icon: 'success', title: 'Status Pemasaran Diperbarui!', background: '#111827', color: '#F8FAFC', timer: 1200, showConfirmButton: false });
+                fetchMobilMekanik();
+            } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+        }
+
+        async function fetchMobilMekanik() {
+            const tbody = document.getElementById('tbody-mobil-mekanik');
+            try {
+                const { data: mobil, error } = await supabase.from('kendaraan').select('*, unit_kendaraan(*)').order('id', { ascending: false });
+                if (error) throw error;
+                tbody.innerHTML = '';
+                mobil.forEach(item => {
+                    const unitFisik = item.unit_kendaraan || [];
+                    const btnTeks = item.is_published ? 'Tarik Draft' : 'Pasarkan';
+                    const btnClass = item.is_published ? 'btn-reject' : 'btn-approve';
+                    const iconClass = item.is_published ? 'bx-hide' : 'bx-show';
+
+                    if (unitFisik.length === 0) {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `<td><strong>#CAR-${String(item.id).slice(0, 5)}</strong></td><td>${item.nama_kendaraan}</td><td style="color:var(--text-gray); font-style:italic;">Belum Ada Unit</td><td>-</td><td><span class="badge badge-waiting">${item.status_mekanik || 'Pengecekan'}</span></td><td style="color:var(--text-gray); font-size:0.85rem;">Tidak ada unit</td><td><span class="badge ${item.is_published ? 'badge-approved' : 'badge-waiting'}">${item.is_published ? 'Aktif' : 'Draft'}</span></td><td><div class="action-btns"><button class="btn-action ${btnClass}" onclick="togglePublikasiMobil('${item.id}', ${item.is_published})"><i class="bx ${iconClass}"></i> ${btnTeks}</button></div></td>`;
+                        tbody.appendChild(row);
+                    } else {
+                        unitFisik.forEach(unit => {
+                            const row = document.createElement('tr');
+                            let badgeUnitClass = 'badge-approved';
+                            if (unit.status_unit === 'Dalam Perbaikan') badgeUnitClass = 'badge-rejected';
+                            if (unit.status_unit === 'Disewa') badgeUnitClass = 'badge-waiting';
+                            if (unit.status_unit === 'Dalam Pengecekan' || unit.status_unit === 'Pengecekan') badgeUnitClass = 'badge-checking';
+
+                            row.innerHTML = `<td><strong>#UNIT-${String(unit.id).slice(-4)}</strong></td><td>${item.nama_kendaraan}</td><td style="font-family:monospace; color:var(--primary); font-weight:700;">${unit.nomor_plat}</td><td>${unit.warna}</td><td><span class="badge ${badgeUnitClass}">${unit.status_unit || 'Tersedia'}</span></td><td style="color:var(--text-gray); font-size:0.85rem; font-style:italic;">${unit.catatan_mekanik || 'Normal'}</td><td><span class="badge ${item.is_published ? 'badge-approved' : 'badge-waiting'}">${item.is_published ? 'Aktif' : 'Draft'}</span></td><td><div class="action-btns"><button class="btn-action ${btnClass}" onclick="togglePublikasiMobil('${item.id}', ${item.is_published})"><i class="bx ${iconClass}"></i> ${btnTeks}</button></div></td>`;
+                            tbody.appendChild(row);
+                        });
+                    }
+                });
+            } catch (err) { console.error(err); }
+        }
+
+        async function fetchDataPelanggan() {
+            const tableBody = document.getElementById('tbody-pelanggan');
+            try {
+                const { data: pelanggan, error } = await supabase.from('penyewa').select('*').eq('role', 'penyewa');
+                if (error) throw error;
+                tableBody.innerHTML = '';
+                pelanggan.forEach(user => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `<td><strong>${user.nama || 'Tanpa Nama'}</strong></td><td>${user.nik || '-'}</td><td>${user.no_hp || '-'}</td><td>${user.alamat || '-'}</td>`;
+                    tableBody.appendChild(row);
+                });
+            } catch (err) { console.error(err); }
+        }
+
+        async function handleLogout() {
+            await supabase.auth.signOut(); localStorage.clear(); window.location.replace('login-staff.html');
+        }
+    </script>
+</body>
+
+</html>
